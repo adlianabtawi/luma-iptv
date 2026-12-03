@@ -1,0 +1,58 @@
+{
+  "name": "luma-iptv",
+  "version": "0.1.0",
+  "description": "Gratis IPTV-spelare för Samsung-TV via TizenBrew – M3U, Xtream Codes och programguide (EPG).",
+  "packageType": "app",
+  "appName": "Luma IPTV",
+  "appPath": "dist/index.html",
+  "serviceFile": "dist/service.js",
+  "keys": [
+    "ChannelUp",
+    "ChannelDown",
+    "MediaPlayPause",
+    "MediaPlay",
+    "MediaPause",
+    "MediaStop",
+    "MediaRewind",
+    "MediaFastForward",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "keywords": [
+    "tizenbrew",
+    "tizen",
+    "samsung",
+    "iptv",
+    "m3u",
+    "xtream",
+    "epg"
+  ],
+  "license": "MIT",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs"
+  },
+  "dependencies": {
+    "hls.js": "^1.7.4",
+    "mpegts.js": "^1.8.2",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.5",
+    "@babel/preset-env": "^8.1.5",
+    "esbuild": "^0.28.2"
+  }
+}
