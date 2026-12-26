@@ -222,8 +222,9 @@ export function createGuide() {
     const panel = el('div', 'panel');
     panel.style.width = '560px';
     panel.appendChild(el('h2', '', 'Grupper'));
-    const items = specialGroups().concat(visibleGroups().map(function (x) { return { key: x.key, name: x.name, count: x.channels.length }; }));
-    items[2].sep = true;
+    const special = specialGroups();
+    special[special.length - 1].sep = true;
+    const items = special.concat(visibleGroups().map(function (x) { return { key: x.key, name: x.name, count: x.channels.length }; }));
     const list = new VList({
       itemHeight: 68,
       height: 1080 - 130,

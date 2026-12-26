@@ -25,11 +25,26 @@ export function specialGroups() {
   const pid = app.def ? app.def.id : '';
   const favs = listFor(settings.favorites, pid);
   const rec = listFor(settings.recent, pid);
-  return [
+  const out = [
     { key: 'all', name: 'Alla kanaler', count: app.model ? channelsIn('all').length : 0 },
-    { key: 'fav', name: 'Favoriter', count: favs.length },
-    { key: 'recent', name: 'Senast sedda', count: rec.length }
+    { key: 'fav', name: 'Favoriter', count: favs.length }
   ];
+  if (recentOn()) out.push({ key: 'recent', name: 'Senast sedda', count: rec.length });
+  return out;
+}
+
+export function recentOn() { return settings.recentEnabled !== false; }
+
+// Stäng av eller sätt på Senast sedda. Avstängt: listan töms och inget sparas.
+export function setRecentEnabled(on) {
+  settings.recentEnabled = !!on;
+  if (!on) {
+    Object.keys(settings.recent).forEach(function (pid) { settings.recent[pid] = []; });
+    if (app.groupKey === 'recent') app.groupKey = 'all';
+    Object.keys(settings.lastGroup).forEach(function (pid) { if (settings.lastGroup[pid] === 'recent') settings.lastGroup[pid] = 'all'; });
+  }
+  save();
+  changed('group');
 }
 
 // ---------------------------------------------------------------- Egna ändringar av grupper
@@ -100,7 +115,7 @@ export function channelsIn(key) {
   const b = build();
   if (key === 'all') return b.all;
   if (key === 'fav') return listFor(settings.favorites, pid).map(function (u) { return byUid[u]; }).filter(Boolean);
-  if (key === 'recent') return listFor(settings.recent, pid).map(function (u) { return byUid[u]; }).filter(Boolean);
+  if (key === 'recent') return !recentOn() ? [] : listFor(settings.recent, pid).map(function (u) { return byUid[u]; }).filter(Boolean);
   const g = b.byKey[key];
   return g ? g.channels : [];
 }
@@ -195,11 +210,13 @@ export function playChannel(c) {
   app.player.play({ url: streamUrl(app.def, c), ua: c.ua || settings.ua, title: c.name });
   const pid = app.def.id;
   settings.lastChannel[pid] = c.uid;
-  const rec = listFor(settings.recent, pid);
-  const i = rec.indexOf(c.uid);
-  if (i >= 0) rec.splice(i, 1);
-  rec.unshift(c.uid);
-  if (rec.length > 30) rec.length = 30;
+  if (recentOn()) {
+    const rec = listFor(settings.recent, pid);
+    const i = rec.indexOf(c.uid);
+    if (i >= 0) rec.splice(i, 1);
+    rec.unshift(c.uid);
+    if (rec.length > 30) rec.length = 30;
+  }
   save();
   changed('playing');
 }
@@ -273,7 +290,7 @@ export async function loadActive(force) {
   invalidate();
   app.loading = false;
   const lg = settings.lastGroup[def.id];
-  app.groupKey = lg && (lg === 'all' || lg === 'fav' || lg === 'recent' || channelsIn(lg).length) ? lg : 'all';
+  app.groupKey = lg && (lg === 'all' || lg === 'fav' || (lg === 'recent' && recentOn()) || channelsIn(lg).length) ? lg : 'all';
   if (!channelsIn(app.groupKey).length) app.groupKey = 'all';
   def.updatedAt = raw.fetchedAt;
   save();

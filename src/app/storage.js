@@ -19,6 +19,7 @@ const DEFAULTS = {
   ua: '',
   autoplay: 'preview', // 'preview' | 'fullscreen' | 'off'
   showNumbers: true,
+  recentEnabled: true,
   inboxSeen: 0
 };
 

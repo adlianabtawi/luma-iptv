@@ -348,6 +348,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     ua: "",
     autoplay: "preview",
     showNumbers: true,
+    recentEnabled: true,
     inboxSeen: 0
   };
   var settings = load();
@@ -1563,7 +1564,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var pid = app.def ? app.def.id : "";
     var favs = listFor(settings.favorites, pid);
     var rec = listFor(settings.recent, pid);
-    return [{
+    var out = [{
       key: "all",
       name: "Alla kanaler",
       count: app.model ? channelsIn("all").length : 0
@@ -1571,11 +1572,30 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       key: "fav",
       name: "Favoriter",
       count: favs.length
-    }, {
+    }];
+    if (recentOn()) out.push({
       key: "recent",
       name: "Senast sedda",
       count: rec.length
-    }];
+    });
+    return out;
+  }
+  function recentOn() {
+    return settings.recentEnabled !== false;
+  }
+  function setRecentEnabled(on) {
+    settings.recentEnabled = !!on;
+    if (!on) {
+      Object.keys(settings.recent).forEach(function (pid) {
+        settings.recent[pid] = [];
+      });
+      if (app.groupKey === "recent") app.groupKey = "all";
+      Object.keys(settings.lastGroup).forEach(function (pid) {
+        if (settings.lastGroup[pid] === "recent") settings.lastGroup[pid] = "all";
+      });
+    }
+    save();
+    changed("group");
   }
   function edits() {
     var pid = app.def ? app.def.id : "";
@@ -1668,7 +1688,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     if (key === "fav") return listFor(settings.favorites, pid).map(function (u) {
       return byUid[u];
     }).filter(Boolean);
-    if (key === "recent") return listFor(settings.recent, pid).map(function (u) {
+    if (key === "recent") return !recentOn() ? [] : listFor(settings.recent, pid).map(function (u) {
       return byUid[u];
     }).filter(Boolean);
     var g = b.byKey[key];
@@ -1762,11 +1782,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     });
     var pid = app.def.id;
     settings.lastChannel[pid] = c.uid;
-    var rec = listFor(settings.recent, pid);
-    var i = rec.indexOf(c.uid);
-    if (i >= 0) rec.splice(i, 1);
-    rec.unshift(c.uid);
-    if (rec.length > 30) rec.length = 30;
+    if (recentOn()) {
+      var rec = listFor(settings.recent, pid);
+      var i = rec.indexOf(c.uid);
+      if (i >= 0) rec.splice(i, 1);
+      rec.unshift(c.uid);
+      if (rec.length > 30) rec.length = 30;
+    }
     save();
     changed("playing");
   }
@@ -1856,7 +1878,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             invalidate();
             app.loading = false;
             lg = settings.lastGroup[def.id];
-            app.groupKey = lg && (lg === "all" || lg === "fav" || lg === "recent" || channelsIn(lg).length) ? lg : "all";
+            app.groupKey = lg && (lg === "all" || lg === "fav" || lg === "recent" && recentOn() || channelsIn(lg).length) ? lg : "all";
             if (!channelsIn(app.groupKey).length) app.groupKey = "all";
             def.updatedAt = raw.fetchedAt;
             save();
@@ -3525,6 +3547,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         scr.alive = false;
       }
     };
+    onChange(function () {
+      if (scr.alive && top() === scr) scr.refresh();
+    });
     return scr;
   }
   function cycle(arr, cur, dir) {
@@ -4240,7 +4265,22 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           save();
         }
       });
-      if (app.model) items.push({
+      items.push({
+        label: "Senast sedda",
+        arrows: true,
+        value: function value() {
+          return recentOn() ? "P\xE5" : "Av";
+        },
+        help: "Av: appen sparar inte vilka kanaler du tittar p\xE5, listan t\xF6ms och gruppen Senast sedda visas inte.",
+        action: function action() {
+          if (recentOn()) {
+            dialog("St\xE4ng av Senast sedda?", "Listan t\xF6ms och inga kanaler sparas f\xF6rr\xE4n du s\xE4tter p\xE5 det igen.", ["St\xE4ng av", "Avbryt"]).then(function (i) {
+              if (i === 0) setRecentEnabled(false);
+            });
+          } else setRecentEnabled(true);
+        }
+      });
+      if (app.model && recentOn()) items.push({
         label: "Rensa senast sedda",
         value: function value() {
           return listFor(settings.recent, app.def.id).length + " kanaler";
@@ -4269,7 +4309,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       items.push({
         label: "Luma IPTV",
         value: function value() {
-          return "version 0.1.2";
+          return "version 0.1.3";
         },
         help: "Gratis IPTV-spelare f\xF6r TizenBrew. Appen inneh\xE5ller inga kanaler \u2013 du anv\xE4nder din egen spellista."
       });
@@ -4673,14 +4713,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var panel = el("div", "panel");
       panel.style.width = "560px";
       panel.appendChild(el("h2", "", "Grupper"));
-      var items = specialGroups().concat(visibleGroups().map(function (x) {
+      var special = specialGroups();
+      special[special.length - 1].sep = true;
+      var items = special.concat(visibleGroups().map(function (x) {
         return {
           key: x.key,
           name: x.name,
           count: x.channels.length
         };
       }));
-      items[2].sep = true;
       var list = new VList({
         itemHeight: 68,
         height: 1080 - 130,

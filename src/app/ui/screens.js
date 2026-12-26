@@ -1,7 +1,7 @@
 // Menyer, formulär, sök och välkomstskärm.
 import { el, clear, logoImg, hhmm, fullDate, uid, toast } from '../util';
-import { VList, push, pop, dialog, menuDialog } from './core';
-import { app, search, playChannel, loadActive, channelsIn, clearRecent, allGroups, renameGroup, moveGroup, resetGroupOrder, setGroupHidden, setChannelHidden, isHiddenChannel } from '../state';
+import { VList, push, pop, top, dialog, menuDialog } from './core';
+import { app, search, playChannel, loadActive, channelsIn, clearRecent, recentOn, setRecentEnabled, onChange, allGroups, renameGroup, moveGroup, resetGroupOrder, setGroupHidden, setChannelHidden, isHiddenChannel } from '../state';
 import { settings, save, listFor, cacheDel } from '../storage';
 import { epg, loadEpg, nowNext } from '../epg';
 import { net } from '../net';
@@ -51,9 +51,11 @@ export function menuScreen(title, itemsFn, crumb) {
       return true;
     },
     onShow: function () { scr.alive = true; app.nav.setVideoMode('hidden'); scr.refresh(false); },
+    // uppdatera värden som ändras efter en bekräftelsedialog
     onUncover: function () { app.nav.setVideoMode('hidden'); scr.refresh(); },
     onHide: function () { scr.alive = false; }
   };
+  onChange(function () { if (scr.alive && top() === scr) scr.refresh(); });
   return scr;
 }
 
@@ -519,7 +521,14 @@ export function openSettings() {
 
     items.push({ type: 'head', label: 'Utseende' });
     items.push({ label: 'Visa kanalnummer', arrows: true, value: function () { return settings.showNumbers ? 'På' : 'Av'; }, action: function () { settings.showNumbers = !settings.showNumbers; save(); } });
-    if (app.model) items.push({ label: 'Rensa senast sedda', value: function () { return listFor(settings.recent, app.def.id).length + ' kanaler'; },
+    items.push({ label: 'Senast sedda', arrows: true, value: function () { return recentOn() ? 'På' : 'Av'; },
+      help: 'Av: appen sparar inte vilka kanaler du tittar på, listan töms och gruppen Senast sedda visas inte.',
+      action: function () {
+        if (recentOn()) {
+          dialog('Stäng av Senast sedda?', 'Listan töms och inga kanaler sparas förrän du sätter på det igen.', ['Stäng av', 'Avbryt']).then(function (i) { if (i === 0) setRecentEnabled(false); });
+        } else setRecentEnabled(true);
+      } });
+    if (app.model && recentOn()) items.push({ label: 'Rensa senast sedda', value: function () { return listFor(settings.recent, app.def.id).length + ' kanaler'; },
       help: 'Tömmer listan Senast sedda för den här spellistan. Favoriterna påverkas inte.',
       action: function () { dialog('Rensa senast sedda?', 'Favoriterna påverkas inte.', ['Rensa', 'Avbryt']).then(function (i) { if (i === 0) clearRecent(); }); } });
     if (app.model) items.push({ label: 'Redigera grupper', value: function () { return allGroups().length + ' grupper'; }, action: function () { openGroupEditor(); },
