@@ -19,10 +19,11 @@ Appen innehåller inga kanaler. Du använder din egen spellista (M3U eller Xtrea
 
 TizenBrew måste redan vara installerat (det har du om TizenTube fungerar).
 
-1. Lägg upp projektet på GitHub (se nedan) eller publicera det på npm.
-2. Starta TizenBrew på TV:n och tryck på den **gröna** knappen för att öppna modulhanteraren.
-3. Välj **Add GitHub module** och skriv `ditt-användarnamn/luma-iptv`. Om du har publicerat på npm väljer du **Add NPM module** och skriver `luma-iptv`.
-4. Gå tillbaka till modullistan och starta **Luma IPTV**.
+1. Starta TizenBrew på TV:n och tryck på den **gröna** knappen för att öppna modulhanteraren.
+2. Välj **Add GitHub module** och skriv `adlianabtawi/luma-iptv`.
+3. Tryck på grön knapp igen för att komma till modullistan och starta **Luma IPTV**.
+
+Har du gjort en egen kopia (fork) av projektet skriver du `ditt-användarnamn/luma-iptv` i steg 2 i stället.
 
 TizenBrew hämtar modulen via jsDelivr. Där cachas ändringar i upp till ungefär ett dygn. Det säkraste sättet att få ut en ny version är att skapa en tagg eller release på GitHub (`v0.1.1` osv.), eller att höja versionen och publicera på npm.
 
