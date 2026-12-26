@@ -37,6 +37,7 @@
   ],
   "license": "MIT",
   "files": [
+    "CHANGELOG.md",
     "dist",
     "README.md",
     "LICENSE"

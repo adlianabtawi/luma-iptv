@@ -11,7 +11,8 @@ Appen innehåller inga kanaler. Du använder din egen spellista (M3U eller Xtrea
 - **Programguide (EPG):** XMLTV (`.xml` och `.xml.gz`). Den hämtas automatiskt från spellistan (`url-tvg`) eller från Xtream-servern, och du kan även ange en egen adress. Kanaler matchas på `tvg-id`, och annars på kanalnamnet.
 - **Guide i rutnät** med programdetaljer och en förhandsvisning i hörnet. Tryck OK för att spela kanalen i förhandsvisningen och OK igen för helskärm.
 - **Helskärm:** byt kanal med upp/ner eller CH+/CH−, öppna kanallistan med OK, välj kanal med siffror, och visa infobannern med nu/sedan och förloppsindikator.
-- **Grupper**, **Favoriter**, **Senast sedda**, **Sök** och möjlighet att dölja grupper.
+- **Grupper**, **Favoriter**, **Senast sedda** och **Sök**.
+- **Redigera grupper:** byt namn på grupper, ändra ordningen, dölj grupper och ta bort enskilda kanaler från en grupp.
 - **Uppspelning:** TV:ns inbyggda spelare används först. Om en kanal inte startar byter appen automatiskt till HLS.js eller mpegts.js.
 - Spellistan sparas på TV:n och uppdateras i bakgrunden en gång per dygn.
 
