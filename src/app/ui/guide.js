@@ -1,9 +1,10 @@
 // Huvudvyn: programdetaljer + förhandsvisning överst, EPG-rutnät nedanför (likt TiviMate).
-import { el, clear, hhmm, dayLabel, logoImg, clamp } from '../util';
-import { app, channelsIn, groupName, specialGroups, visibleGroups, setGroup, playChannel, isFav, toggleFav, hideGroup, clearRecent, onChange, findByNumber } from '../state';
+import { el, clear, hhmm, dayLabel, logoImg, clamp, toast } from '../util';
+import { app, channelsIn, groupName, specialGroups, visibleGroups, setGroup, playChannel, isFav, toggleFav, hideGroup, clearRecent, setChannelHidden, displayGroup, onChange, findByNumber } from '../state';
 import { programmes, onEpgUpdate, epg } from '../epg';
 import { settings } from '../storage';
 import { VList, push, pop, has, top, menuDialog } from './core';
+import { groupMenu, openGroupEditor } from './screens';
 
 const ROWS = 7;
 const ROW_H = 74;
@@ -267,7 +268,9 @@ export function createGuide() {
       if (it.key === 'recent') {
         menuDialog('Senast sedda', [{ label: 'Rensa listan', danger: true, action: function () { clearRecent(); closeGroups(); syncList(); openGroups(); render(); } }]);
       } else if (it.key.indexOf('g:') === 0) {
-        menuDialog(it.name, [{ label: 'Dölj gruppen', action: function () { hideGroup(it.name); closeGroups(); syncList(); openGroups(); render(); } }]);
+        const orig = it.key.slice(2);
+        closeGroups();
+        groupMenu(orig, function () { openGroupEditor(orig, true); });
       }
     } else if (k === 'back' || k === 'right' || k === 'yellow') {
       closeGroups();
@@ -279,12 +282,19 @@ export function createGuide() {
   // ------------------------------------------------------------ kanalmeny
   function channelMenu(c) {
     if (!c) return;
+    const gname = displayGroup(c.group);
     menuDialog(c.name, [
       { label: 'Spela i helskärm', action: function () { playChannel(c); app.nav.openFullscreen(); } },
       { label: isFav(c) ? 'Ta bort från favoriter' : 'Lägg till i favoriter', action: function () { toggleFav(c); } },
-      { label: 'Gå till gruppen ”' + c.group + '”', action: function () { setGroup('g:' + c.group); syncList(c.uid); render(); } },
-      { label: 'Dölj gruppen ”' + c.group + '”', danger: true, action: function () { hideGroup(c.group); syncList(); render(); } }
-    ]);
+      { label: 'Ta bort från gruppen ”' + gname + '”', danger: true, action: function () {
+        setChannelHidden(c, true);
+        syncList();
+        render();
+        toast('Kanalen är borttagen. Lägg tillbaka den under Inställningar → Redigera grupper.', 5000);
+      } },
+      app.groupKey !== 'g:' + c.group && { label: 'Gå till gruppen ”' + gname + '”', action: function () { setGroup('g:' + c.group); syncList(c.uid); render(); } },
+      { label: 'Redigera gruppen ”' + gname + '”…', action: function () { groupMenu(c.group, function () { openGroupEditor(c.group, true); }); } }
+    ].filter(Boolean));
   }
 
   // ------------------------------------------------------------ tangenter

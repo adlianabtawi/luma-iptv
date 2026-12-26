@@ -340,6 +340,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     favorites: {},
     recent: {},
     hiddenGroups: {},
+    groupEdits: {},
     epgOffset: 0,
     epgDays: 2,
     engine: "auto",
@@ -1555,6 +1556,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     app.listeners.push(fn);
   }
   function changed(what) {
+    invalidate();
     for (var i = 0; i < app.listeners.length; i++) app.listeners[i](what);
   }
   function specialGroups() {
@@ -1564,7 +1566,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     return [{
       key: "all",
       name: "Alla kanaler",
-      count: app.model ? app.model.channels.length : 0
+      count: app.model ? channelsIn("all").length : 0
     }, {
       key: "fav",
       name: "Favoriter",
@@ -1575,39 +1577,146 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       count: rec.length
     }];
   }
-  function visibleGroups() {
-    if (!app.model) return [];
-    var hidden = listFor(settings.hiddenGroups, app.def.id);
-    return app.model.groups.filter(function (g) {
-      return hidden.indexOf(g.name) < 0;
+  function edits() {
+    var pid = app.def ? app.def.id : "";
+    var e = settings.groupEdits[pid];
+    if (!e) e = settings.groupEdits[pid] = {
+      order: [],
+      rename: {},
+      hiddenCh: []
+    };
+    if (!e.order) e.order = [];
+    if (!e.rename) e.rename = {};
+    if (!e.hiddenCh) e.hiddenCh = [];
+    return e;
+  }
+  var cache = null;
+  function invalidate() {
+    cache = null;
+  }
+  function build() {
+    if (cache) return cache;
+    var e = edits();
+    var hiddenG = listFor(settings.hiddenGroups, app.def.id);
+    var hiddenCh = {};
+    e.hiddenCh.forEach(function (u) {
+      hiddenCh[u] = true;
     });
+    var rank = {};
+    e.order.forEach(function (n, i) {
+      rank[n] = i;
+    });
+    var groups = app.model.groups.map(function (g, i) {
+      return {
+        key: g.key,
+        orig: g.name,
+        name: e.rename[g.name] || g.name,
+        hidden: hiddenG.indexOf(g.name) >= 0,
+        all: g.channels,
+        channels: g.channels.filter(function (c) {
+          return !hiddenCh[c.uid];
+        }),
+        _r: rank[g.name] !== void 0 ? rank[g.name] : 1e5 + i
+      };
+    });
+    groups.sort(function (a, b) {
+      return a._r - b._r;
+    });
+    var visible = groups.filter(function (g) {
+      return !g.hidden;
+    });
+    var all = [];
+    visible.forEach(function (g) {
+      all = all.concat(g.channels);
+    });
+    var byKey = {};
+    groups.forEach(function (g) {
+      byKey[g.key] = g;
+    });
+    cache = {
+      groups,
+      visible,
+      all,
+      byKey,
+      hiddenCh
+    };
+    return cache;
+  }
+  function allGroups() {
+    return app.model ? build().groups : [];
+  }
+  function visibleGroups() {
+    return app.model ? build().visible : [];
+  }
+  function isHiddenChannel(c) {
+    return !!c && !!build().hiddenCh[c.uid];
+  }
+  function displayGroup(orig) {
+    return app.def && edits().rename[orig] || orig;
   }
   function groupName(key) {
     var sp = specialGroups();
     for (var i = 0; i < sp.length; i++) if (sp[i].key === key) return sp[i].name;
-    return key.indexOf("g:") === 0 ? key.slice(2) : key;
+    return key.indexOf("g:") === 0 ? displayGroup(key.slice(2)) : key;
   }
   function channelsIn(key) {
     if (!app.model) return [];
     var pid = app.def.id;
     var byUid = app.model.byUid;
-    if (key === "all") {
-      var hidden = listFor(settings.hiddenGroups, pid);
-      if (!hidden.length) return app.model.channels;
-      return app.model.channels.filter(function (c) {
-        return hidden.indexOf(c.group) < 0;
-      });
-    }
+    var b = build();
+    if (key === "all") return b.all;
     if (key === "fav") return listFor(settings.favorites, pid).map(function (u) {
       return byUid[u];
     }).filter(Boolean);
     if (key === "recent") return listFor(settings.recent, pid).map(function (u) {
       return byUid[u];
     }).filter(Boolean);
-    for (var i = 0; i < app.model.groups.length; i++) {
-      if (app.model.groups[i].key === key) return app.model.groups[i].channels;
-    }
-    return [];
+    var g = b.byKey[key];
+    return g ? g.channels : [];
+  }
+  function renameGroup(orig, name) {
+    var e = edits();
+    name = String(name || "").trim();
+    if (!name || name === orig) delete e.rename[orig];else e.rename[orig] = name;
+    save();
+    changed("group");
+  }
+  function moveGroup(orig, dir) {
+    var e = edits();
+    var names = allGroups().map(function (g) {
+      return g.orig;
+    });
+    var i = names.indexOf(orig);
+    var j = i + dir;
+    if (i < 0 || j < 0 || j >= names.length) return false;
+    names[i] = names[j];
+    names[j] = orig;
+    e.order = names;
+    save();
+    changed("group");
+    return true;
+  }
+  function resetGroupOrder() {
+    edits().order = [];
+    save();
+    changed("group");
+  }
+  function setGroupHidden(orig, hide) {
+    var list = listFor(settings.hiddenGroups, app.def.id);
+    var i = list.indexOf(orig);
+    if (hide && i < 0) list.push(orig);
+    if (!hide && i >= 0) list.splice(i, 1);
+    save();
+    if (hide && app.groupKey === "g:" + orig) app.groupKey = "all";
+    changed("group");
+  }
+  function setChannelHidden(c, hide) {
+    var e = edits();
+    var i = e.hiddenCh.indexOf(c.uid);
+    if (hide && i < 0) e.hiddenCh.push(c.uid);
+    if (!hide && i >= 0) e.hiddenCh.splice(i, 1);
+    save();
+    changed("group");
   }
   function setGroup(key) {
     app.groupKey = key;
@@ -1639,13 +1748,6 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     settings.recent[app.def.id] = [];
     save();
     toast("Senast sedda har rensats");
-    changed("group");
-  }
-  function hideGroup(name) {
-    var list = listFor(settings.hiddenGroups, app.def.id);
-    if (list.indexOf(name) < 0) list.push(name);
-    save();
-    if (app.groupKey === "g:" + name) app.groupKey = "all";
     changed("group");
   }
   function playChannel(c) {
@@ -1701,7 +1803,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var starts = [];
     var contains = [];
     var chs = app.model.channels;
+    var hidden = build().hiddenCh;
     for (var i = 0; i < chs.length; i++) {
+      if (hidden[chs[i].uid]) continue;
       var n = fold(chs[i].name);
       var p = n.indexOf(f);
       if (p === 0) starts.push(chs[i]);else if (p > 0) contains.push(chs[i]);
@@ -1721,6 +1825,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             def = activePlaylist();
             app.def = def;
             app.model = null;
+            invalidate();
             app.loadError = "";
             if (def) {
               _context9.n = 1;
@@ -1748,6 +1853,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             return _context9.a(2, false);
           case 5:
             app.model = buildModel(def, raw);
+            invalidate();
             app.loading = false;
             lg = settings.lastGroup[def.id];
             app.groupKey = lg && (lg === "all" || lg === "fav" || lg === "recent" || channelsIn(lg).length) ? lg : "all";
@@ -1760,6 +1866,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               fetchPlaylist(def, true).then(function (fresh) {
                 if (app.def !== def) return;
                 app.model = buildModel(def, fresh);
+                invalidate();
                 def.updatedAt = fresh.fetchedAt;
                 save();
                 changed("model");
@@ -1955,10 +2062,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         el: back,
         onKey: function onKey(k) {
           if (k === "up") list.move(-1);else if (k === "down") list.move(1);else if (k === "ok") {
-            pop(scr);
             var it = list.current();
-            resolve(it);
             if (it && it.action) it.action();
+            pop(scr);
+            resolve(it);
           } else if (k === "back") {
             pop(scr);
             resolve(null);
@@ -1968,753 +2075,6 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       };
       push(scr);
     });
-  }
-  var ROWS = 7;
-  var ROW_H = 74;
-  var WIN = 120 * 6e4;
-  var TL_W = 1480;
-  var PPM = TL_W / WIN;
-  var HALF = 30 * 6e4;
-  function floorHalf(t) {
-    return Math.floor(t / HALF) * HALF;
-  }
-  function createGuide() {
-    var root = el("div", "guide");
-    root.appendChild(el("div", "g-preview-frame"));
-    var clock = el("div", "g-clock");
-    var epgState = el("div", "g-epgstate");
-    var info = el("div", "g-info");
-    var timebar = el("div", "g-timebar");
-    var rowsEl = el("div", "g-rows");
-    var emptyEl = el("div", "g-empty");
-    var hints = el("div", "hints");
-    hints.innerHTML = '<span><i class="k-ok">OK</i>Spela \xB7 OK igen = helsk\xE4rm</span><span><i class="k-red"></i>Favorit</span><span><i class="k-green"></i>S\xF6k</span><span><i class="k-yellow"></i>Grupper</span><span><i class="k-blue"></i>Inst\xE4llningar</span><span><i class="k-ok">H\xE5ll OK</i>Kanalmeny</span>';
-    [clock, epgState, info, timebar, rowsEl, emptyEl, hints].forEach(function (n) {
-      root.appendChild(n);
-    });
-    var g = {
-      el: root,
-      row: 0,
-      topRow: 0,
-      focusTime: Date.now(),
-      winStart: floorHalf(Date.now()),
-      list: [],
-      groupsPanel: null,
-      numBuf: "",
-      numTimer: null
-    };
-    function channels() {
-      return g.list;
-    }
-    function focusedChannel() {
-      return g.list[g.row] || null;
-    }
-    function progAt(list, t) {
-      if (!list) return null;
-      for (var i = 0; i < list.length; i++) if (list[i][0] <= t && list[i][1] > t) return list[i];
-      return null;
-    }
-    function resetTime() {
-      var now = Date.now();
-      g.focusTime = now;
-      g.winStart = floorHalf(now);
-    }
-    function ensureRowVisible() {
-      if (g.row < g.topRow) g.topRow = g.row;
-      if (g.row >= g.topRow + ROWS) g.topRow = g.row - ROWS + 1;
-      g.topRow = clamp(g.topRow, 0, Math.max(0, g.list.length - ROWS));
-    }
-    function ensureTimeVisible() {
-      var now = Date.now();
-      var minStart = floorHalf(now) - HALF;
-      while (g.focusTime >= g.winStart + WIN - 15 * 6e4) g.winStart += HALF;
-      while (g.focusTime < g.winStart && g.winStart > minStart) g.winStart -= HALF;
-      if (g.winStart < minStart) g.winStart = minStart;
-    }
-    function syncList(keepUid) {
-      g.list = channelsIn(app.groupKey);
-      var idx = -1;
-      var uid2 = keepUid || app.playing && app.playing.uid;
-      if (uid2) {
-        for (var i = 0; i < g.list.length; i++) if (g.list[i].uid === uid2) {
-          idx = i;
-          break;
-        }
-      }
-      g.row = idx >= 0 ? idx : clamp(g.row, 0, Math.max(0, g.list.length - 1));
-      g.topRow = g.row - Math.floor(ROWS / 2);
-      ensureRowVisible();
-    }
-    function renderClock() {
-      var now = Date.now();
-      clock.innerHTML = "";
-      clock.appendChild(el("b", "", hhmm(now)));
-      clock.appendChild(document.createTextNode(dayLabel(now)));
-      var s = "";
-      if (epg.state === "loading") s = "Laddar programguide\u2026";else if (epg.state === "error") s = "Programguide: " + epg.error;else if (epg.state === "none") s = "Ingen programguide (l\xE4gg till EPG-adress i inst\xE4llningar)";
-      epgState.textContent = s;
-    }
-    function renderInfo() {
-      clear(info);
-      var c = focusedChannel();
-      if (!c) return;
-      var chan = el("div", "g-chan");
-      chan.appendChild(logoImg(c.logo));
-      if (settings.showNumbers) chan.appendChild(el("span", "num", String(c.num)));
-      chan.appendChild(el("span", "name ellipsis", c.name));
-      info.appendChild(chan);
-      var list = programmes(c);
-      var p = progAt(list, g.focusTime);
-      var now = Date.now();
-      if (p) {
-        info.appendChild(el("div", "g-title ellipsis", p[2] || "Utan titel"));
-        var meta = el("div", "g-meta");
-        var live = p[0] <= now && p[1] > now;
-        if (live) meta.appendChild(el("span", "live", "NU"));
-        meta.appendChild(document.createTextNode(hhmm(p[0]) + " \u2013 " + hhmm(p[1]) + "   \xB7   " + Math.round((p[1] - p[0]) / 6e4) + " min   \xB7   " + dayLabel(p[0]) + (p[4] ? "   \xB7   " + p[4] : "")));
-        info.appendChild(meta);
-        if (live) {
-          var bar = el("div", "g-prog");
-          var fill = el("div");
-          fill.style.width = Math.round(100 * (now - p[0]) / (p[1] - p[0])) + "%";
-          bar.appendChild(fill);
-          info.appendChild(bar);
-        }
-        if (p[3]) info.appendChild(el("div", "g-desc", p[3]));
-      } else {
-        info.appendChild(el("div", "g-title ellipsis", c.name));
-        info.appendChild(el("div", "g-meta", list ? "Ingen programinformation" : epg.state === "ready" || epg.state === "loading" ? "H\xE4mtar programinformation\u2026" : c.group));
-      }
-    }
-    function renderTimebar() {
-      clear(timebar);
-      var gn = el("div", "g-groupname ellipsis", groupName(app.groupKey) + "  (" + g.list.length + ")");
-      timebar.appendChild(gn);
-      for (var t = g.winStart; t < g.winStart + WIN; t += HALF) {
-        var tick = el("div", "g-tick", hhmm(t));
-        tick.style.left = 400 + Math.round((t - g.winStart) * PPM) + "px";
-        timebar.appendChild(tick);
-      }
-      timebar.appendChild(el("div", "g-day", dayLabel(g.winStart)));
-    }
-    function renderRows() {
-      clear(rowsEl);
-      var now = Date.now();
-      var winEnd = g.winStart + WIN;
-      for (var r = g.topRow; r < Math.min(g.list.length, g.topRow + ROWS); r++) {
-        var c = g.list[r];
-        var focusRow = r === g.row;
-        var row = el("div", "g-row" + (focusRow ? " focus" : ""));
-        row.style.top = (r - g.topRow) * ROW_H + "px";
-        var ch = el("div", "g-ch");
-        if (settings.showNumbers) ch.appendChild(el("span", "num", String(c.num)));
-        ch.appendChild(logoImg(c.logo));
-        ch.appendChild(el("span", "name ellipsis", c.name));
-        if (isFav(c)) ch.appendChild(el("span", "fav", "\u2605"));
-        if (app.playing && app.playing.uid === c.uid) ch.appendChild(el("span", "eq"));
-        row.appendChild(ch);
-        var progs = el("div", "g-progs");
-        var list = programmes(c);
-        var anyFocus = false;
-        if (list && list.length) {
-          for (var i = 0; i < list.length; i++) {
-            var p = list[i];
-            if (p[1] <= g.winStart || p[0] >= winEnd) continue;
-            var x0 = Math.max(0, (p[0] - g.winStart) * PPM);
-            var x1 = Math.min(TL_W, (p[1] - g.winStart) * PPM);
-            if (x1 - x0 < 2) continue;
-            var isFocus = focusRow && p[0] <= g.focusTime && p[1] > g.focusTime;
-            if (isFocus) anyFocus = true;
-            var cls = "g-p" + (isFocus ? " focus" : "") + (p[0] <= now && p[1] > now ? " now" : "") + (p[1] <= now ? " past" : "");
-            var b = el("div", cls);
-            b.style.left = Math.round(x0) + 2 + "px";
-            b.style.width = Math.max(0, Math.round(x1 - x0) - 4) + "px";
-            if (x1 - x0 > 40) {
-              b.appendChild(el("div", "t ellipsis", p[2]));
-              if (x1 - x0 > 150) b.appendChild(el("div", "s ellipsis", hhmm(p[0]) + " \u2013 " + hhmm(p[1])));
-            }
-            progs.appendChild(b);
-          }
-        }
-        if (!list || !list.length || focusRow && !anyFocus && !progAt(list, g.focusTime)) {
-          if (!list || !list.length) {
-            var _b = el("div", "g-p empty" + (focusRow ? " focus" : ""));
-            _b.style.left = "2px";
-            _b.style.width = TL_W - 4 + "px";
-            _b.appendChild(el("div", "t ellipsis", list ? c.name : epg.state === "loading" || epg.state === "ready" ? "\u2026" : c.name));
-            progs.appendChild(_b);
-          }
-        }
-        row.appendChild(progs);
-        rowsEl.appendChild(row);
-      }
-      if (now >= g.winStart && now < winEnd) {
-        var line = el("div", "g-nowline");
-        line.style.left = 400 + Math.round((now - g.winStart) * PPM) + "px";
-        rowsEl.appendChild(line);
-      }
-      if (!g.list.length) {
-        emptyEl.style.display = "block";
-        emptyEl.textContent = app.groupKey === "fav" ? "Inga favoriter \xE4n. Markera en kanal och tryck p\xE5 den r\xF6da knappen." : app.groupKey === "recent" ? "Du har inte tittat p\xE5 n\xE5gra kanaler \xE4n." : "Gruppen \xE4r tom.";
-      } else {
-        emptyEl.style.display = "none";
-      }
-    }
-    function render() {
-      renderClock();
-      renderInfo();
-      renderTimebar();
-      renderRows();
-      if (g.groupsPanel) g.groupsPanel.list.render();
-    }
-    g.render = render;
-    function openGroups() {
-      if (g.groupsPanel) return;
-      var panel = el("div", "panel");
-      panel.style.width = "560px";
-      panel.appendChild(el("h2", "", "Grupper"));
-      var items = specialGroups().concat(visibleGroups().map(function (x) {
-        return {
-          key: x.key,
-          name: x.name,
-          count: x.channels.length
-        };
-      }));
-      items[2].sep = true;
-      var list = new VList({
-        itemHeight: 68,
-        height: 1080 - 130,
-        top: 120,
-        width: 560,
-        render: function render(it, i, f) {
-          var n = el("div", "gitem" + (f ? " focus" : "") + (it.key === app.groupKey ? " active" : "") + (it.sep ? " sep" : ""));
-          n.appendChild(el("span", "n ellipsis", it.name));
-          n.appendChild(el("span", "c", String(it.key === "fav" || it.key === "recent" ? channelsIn(it.key).length : it.count)));
-          return n;
-        }
-      });
-      panel.appendChild(list.el);
-      var idx = 0;
-      for (var i = 0; i < items.length; i++) if (items[i].key === app.groupKey) idx = i;
-      list.setItems(items, idx);
-      root.appendChild(panel);
-      g.groupsPanel = {
-        el: panel,
-        list
-      };
-    }
-    function closeGroups() {
-      if (!g.groupsPanel) return;
-      root.removeChild(g.groupsPanel.el);
-      g.groupsPanel = null;
-    }
-    function groupsKey(k) {
-      var list = g.groupsPanel.list;
-      if (k === "up") list.move(-1);else if (k === "down") list.move(1);else if (k === "chup") list.move(-ROWS);else if (k === "chdown") list.move(ROWS);else if (k === "ok") {
-        var it = list.current();
-        closeGroups();
-        setGroup(it.key);
-        syncList();
-        resetTime();
-        render();
-      } else if (k === "longok" || k === "red") {
-        var _it = list.current();
-        if (_it.key === "recent") {
-          menuDialog("Senast sedda", [{
-            label: "Rensa listan",
-            danger: true,
-            action: function action() {
-              clearRecent();
-              closeGroups();
-              syncList();
-              openGroups();
-              render();
-            }
-          }]);
-        } else if (_it.key.indexOf("g:") === 0) {
-          menuDialog(_it.name, [{
-            label: "D\xF6lj gruppen",
-            action: function action() {
-              hideGroup(_it.name);
-              closeGroups();
-              syncList();
-              openGroups();
-              render();
-            }
-          }]);
-        }
-      } else if (k === "back" || k === "right" || k === "yellow") {
-        closeGroups();
-        render();
-      }
-      return true;
-    }
-    function channelMenu(c) {
-      if (!c) return;
-      menuDialog(c.name, [{
-        label: "Spela i helsk\xE4rm",
-        action: function action() {
-          playChannel(c);
-          app.nav.openFullscreen();
-        }
-      }, {
-        label: isFav(c) ? "Ta bort fr\xE5n favoriter" : "L\xE4gg till i favoriter",
-        action: function action() {
-          toggleFav(c);
-        }
-      }, {
-        label: "G\xE5 till gruppen \u201D" + c.group + "\u201D",
-        action: function action() {
-          setGroup("g:" + c.group);
-          syncList(c.uid);
-          render();
-        }
-      }, {
-        label: "D\xF6lj gruppen \u201D" + c.group + "\u201D",
-        danger: true,
-        action: function action() {
-          hideGroup(c.group);
-          syncList();
-          render();
-        }
-      }]);
-    }
-    function moveRow(d) {
-      if (!g.list.length) return;
-      var n = g.list.length;
-      if (Math.abs(d) === 1) g.row = (g.row + d + n) % n;else g.row = clamp(g.row + d, 0, n - 1);
-      ensureRowVisible();
-      render();
-    }
-    function moveTime(d) {
-      var c = focusedChannel();
-      if (!c) return false;
-      var list = programmes(c);
-      var now = Date.now();
-      var cur = progAt(list, g.focusTime);
-      if (d < 0) {
-        if (!list || !list.length || !cur || cur[0] <= now) {
-          if (g.focusTime > now + 6e4 && list && list.length) {
-            resetTime();
-            render();
-            return true;
-          }
-          openGroups();
-          return true;
-        }
-        var prev = null;
-        for (var i = 0; i < list.length; i++) if (list[i][1] <= cur[0]) prev = list[i];
-        if (!prev) return true;
-        g.focusTime = Math.max(prev[0], now);
-      } else {
-        if (!list || !list.length) return true;
-        var next = null;
-        var ref = cur ? cur[1] : g.focusTime;
-        for (var _i = 0; _i < list.length; _i++) if (list[_i][0] >= ref) {
-          next = list[_i];
-          break;
-        }
-        if (!next) return true;
-        g.focusTime = next[0] + 1;
-      }
-      ensureTimeVisible();
-      render();
-      return true;
-    }
-    function numberKey(d) {
-      g.numBuf = (g.numBuf + d).slice(-4);
-      clearTimeout(g.numTimer);
-      epgState.textContent = "Kanal: " + g.numBuf;
-      g.numTimer = setTimeout(function () {
-        var num = parseInt(g.numBuf, 10);
-        g.numBuf = "";
-        var found = -1;
-        for (var i = 0; i < g.list.length; i++) if (g.list[i].num === num) {
-          found = i;
-          break;
-        }
-        if (found < 0) {
-          var c = findByNumber(num);
-          if (c) {
-            setGroup("all");
-            syncList(c.uid);
-          }
-        } else {
-          g.row = found;
-          ensureRowVisible();
-        }
-        render();
-      }, 1300);
-    }
-    g.onKey = function (k, e) {
-      if (g.groupsPanel) return groupsKey(k);
-      var c = focusedChannel();
-      switch (k) {
-        case "up":
-          moveRow(-1);
-          break;
-        case "down":
-          moveRow(1);
-          break;
-        case "chup":
-          moveRow(-ROWS);
-          break;
-        case "chdown":
-          moveRow(ROWS);
-          break;
-        case "left":
-          moveTime(-1);
-          break;
-        case "right":
-          moveTime(1);
-          break;
-        case "ok":
-          if (!c) {
-            openGroups();
-            break;
-          }
-          if (app.playing && app.playing.uid === c.uid && app.player.state !== "error") app.nav.openFullscreen();else playChannel(c);
-          break;
-        case "longok":
-          channelMenu(c);
-          break;
-        case "red":
-          if (c) toggleFav(c);
-          break;
-        case "green":
-          app.nav.openSearch();
-          break;
-        case "yellow":
-          openGroups();
-          break;
-        case "blue":
-          app.nav.openSettings();
-          break;
-        case "digit":
-          numberKey(String(e.keyCode >= 96 ? e.keyCode - 96 : e.keyCode - 48));
-          break;
-        case "playpause":
-        case "play":
-        case "pause":
-          app.player.togglePause();
-          break;
-        case "stop":
-          app.nav.stop();
-          break;
-        case "back":
-          if (Math.abs(g.focusTime - Date.now()) > 6e4) {
-            resetTime();
-            render();
-          } else app.nav.exit();
-          break;
-        default:
-          return false;
-      }
-      return true;
-    };
-    g.onShow = function () {
-      app.nav.setVideoMode("preview");
-      syncList();
-      resetTime();
-      render();
-    };
-    g.onUncover = function () {
-      app.nav.setVideoMode("preview");
-      syncList(focusedChannel() && focusedChannel().uid);
-      render();
-    };
-    g.onCover = function () {};
-    var pending = false;
-    function soon() {
-      if (pending) return;
-      pending = true;
-      setTimeout(function () {
-        pending = false;
-        if (has(g)) render();
-      }, 60);
-    }
-    onEpgUpdate(soon);
-    onChange(function (what) {
-      if (!has(g)) return;
-      if (what === "model" || what === "group") syncList(focusedChannel() && focusedChannel().uid);
-      soon();
-    });
-    setInterval(function () {
-      if (!has(g)) return;
-      var now = Date.now();
-      if (g.focusTime < now) g.focusTime = now;
-      if (g.winStart < floorHalf(now) - HALF) g.winStart = floorHalf(now);
-      if (top() === g) render();else renderClock();
-    }, 3e4);
-    return g;
-  }
-  function createFullscreen() {
-    var root = el("div", "full");
-    var banner = el("div", "banner");
-    var numEl = el("div", "numentry");
-    var pauseEl = el("div", "pausebadge", "\u275A\u275A  Pausad");
-    root.appendChild(banner);
-    root.appendChild(numEl);
-    root.appendChild(pauseEl);
-    var f = {
-      el: root,
-      bannerTimer: null,
-      bannerLong: false,
-      chlist: null,
-      numBuf: "",
-      numTimer: null
-    };
-    function renderBanner() {
-      clear(banner);
-      var c = app.playing;
-      if (!c) return;
-      var row = el("div", "b-row");
-      row.appendChild(logoImg(c.logo, "b-logo"));
-      var main = el("div", "b-main");
-      var chLine = el("div", "b-ch ellipsis");
-      chLine.appendChild(el("span", "num", String(c.num)));
-      chLine.appendChild(document.createTextNode(c.name + (isFav(c) ? "  \u2605" : "")));
-      main.appendChild(chLine);
-      var nn = nowNext(c);
-      var now = Date.now();
-      if (nn.now) {
-        var p = nn.now;
-        main.appendChild(el("div", "b-title ellipsis", p[2]));
-        main.appendChild(el("div", "b-time", hhmm(p[0]) + " \u2013 " + hhmm(p[1]) + "   \xB7   " + Math.max(0, Math.round((p[1] - now) / 6e4)) + " min kvar"));
-        var bar = el("div", "b-prog");
-        var fill = el("div");
-        fill.style.width = Math.round(100 * (now - p[0]) / (p[1] - p[0])) + "%";
-        bar.appendChild(fill);
-        main.appendChild(bar);
-        if (f.bannerLong && p[3]) main.appendChild(el("div", "b-desc", p[3]));
-      } else {
-        main.appendChild(el("div", "b-title ellipsis", nn.loaded ? "Ingen programinformation" : c.group));
-      }
-      if (nn.next) main.appendChild(el("div", "b-next ellipsis", "Sedan  " + hhmm(nn.next[0]) + "   " + nn.next[2]));
-      row.appendChild(main);
-      row.appendChild(el("div", "b-clock", hhmm(now)));
-      banner.appendChild(row);
-    }
-    function showBanner(long) {
-      f.bannerLong = !!long;
-      renderBanner();
-      banner.className = "banner show";
-      clearTimeout(f.bannerTimer);
-      f.bannerTimer = setTimeout(hideBanner, long ? 1e4 : 5e3);
-    }
-    function hideBanner() {
-      clearTimeout(f.bannerTimer);
-      banner.className = "banner";
-    }
-    function groupKeys() {
-      var keys = specialGroups().map(function (s) {
-        return s.key;
-      }).concat(visibleGroups().map(function (x) {
-        return x.key;
-      }));
-      return keys.filter(function (k) {
-        return k === app.groupKey || channelsIn(k).length > 0;
-      });
-    }
-    function openList() {
-      hideBanner();
-      if (f.chlist) return;
-      var panel = el("div", "panel chlist");
-      var hdr = el("div", "hdr ellipsis");
-      panel.appendChild(hdr);
-      var list = new VList({
-        itemHeight: 88,
-        height: 1080 - 130,
-        top: 120,
-        width: 780,
-        render: function render(c, i, focused) {
-          var n = el("div", "citem" + (focused ? " focus" : "") + (app.playing && app.playing.uid === c.uid ? " playing" : ""));
-          if (settings.showNumbers) n.appendChild(el("span", "num", String(c.num)));
-          n.appendChild(logoImg(c.logo));
-          var txt = el("div", "txt");
-          txt.appendChild(el("div", "n ellipsis", c.name + (isFav(c) ? "  \u2605" : "")));
-          var nn = nowNext(c);
-          if (nn.now) {
-            txt.appendChild(el("div", "p ellipsis", hhmm(nn.now[0]) + "  " + nn.now[2]));
-            var bar = el("div", "bar");
-            var fill = el("div");
-            fill.style.width = Math.round(100 * (Date.now() - nn.now[0]) / (nn.now[1] - nn.now[0])) + "%";
-            bar.appendChild(fill);
-            txt.appendChild(bar);
-          }
-          n.appendChild(txt);
-          return n;
-        }
-      });
-      panel.appendChild(list.el);
-      root.appendChild(panel);
-      f.chlist = {
-        el: panel,
-        list,
-        hdr,
-        key: app.groupKey
-      };
-      fillList(app.groupKey);
-    }
-    function fillList(key) {
-      var L = f.chlist;
-      L.key = key;
-      var chs = channelsIn(key);
-      var idx = 0;
-      if (app.playing) {
-        for (var i = 0; i < chs.length; i++) if (chs[i].uid === app.playing.uid) {
-          idx = i;
-          break;
-        }
-      }
-      L.hdr.innerHTML = "";
-      L.hdr.appendChild(document.createTextNode(groupName(key) + "  "));
-      L.hdr.appendChild(el("span", "", "\u25C0 \u25B6 byt grupp"));
-      L.list.setItems(chs, idx);
-    }
-    function closeList() {
-      if (!f.chlist) return;
-      root.removeChild(f.chlist.el);
-      f.chlist = null;
-    }
-    function listKey(k) {
-      var L = f.chlist;
-      if (k === "up") L.list.move(-1);else if (k === "down") L.list.move(1);else if (k === "chup") L.list.move(-10);else if (k === "chdown") L.list.move(10);else if (k === "left" || k === "right") {
-        var keys = groupKeys();
-        var i = keys.indexOf(L.key);
-        i = (i + (k === "left" ? -1 : 1) + keys.length) % keys.length;
-        fillList(keys[i]);
-      } else if (k === "ok") {
-        var c = L.list.current();
-        if (c) {
-          if (L.key !== app.groupKey) app.groupKey = L.key;
-          playChannel(c);
-          closeList();
-          showBanner();
-        }
-      } else if (k === "red") {
-        var _c = L.list.current();
-        if (_c) {
-          toggleFav(_c);
-          L.list.render();
-        }
-      } else if (k === "back") {
-        closeList();
-      }
-      return true;
-    }
-    function numberKey(d) {
-      f.numBuf = (f.numBuf + d).slice(-4);
-      numEl.textContent = f.numBuf;
-      numEl.className = "numentry show";
-      clearTimeout(f.numTimer);
-      f.numTimer = setTimeout(function () {
-        var c = findByNumber(parseInt(f.numBuf, 10));
-        f.numBuf = "";
-        numEl.className = "numentry";
-        if (c) {
-          if (channelsIn(app.groupKey).indexOf(c) < 0) app.groupKey = "all";
-          playChannel(c);
-          showBanner();
-        }
-      }, 1500);
-    }
-    f.onKey = function (k, e) {
-      if (f.chlist) return listKey(k);
-      switch (k) {
-        case "up":
-        case "chup":
-          zap(1);
-          showBanner();
-          break;
-        case "down":
-        case "chdown":
-          zap(-1);
-          showBanner();
-          break;
-        case "ok":
-          if (app.player.state === "error") {
-            app.player.retry();
-            showBanner();
-          } else openList();
-          break;
-        case "left":
-          openList();
-          break;
-        case "right":
-        case "info":
-          if (banner.className.indexOf("show") >= 0 && !f.bannerLong) showBanner(true);else if (banner.className.indexOf("show") >= 0) hideBanner();else showBanner(false);
-          break;
-        case "longok":
-          openList();
-          break;
-        case "red":
-          if (app.playing) {
-            toggleFav(app.playing);
-            showBanner();
-          }
-          break;
-        case "green":
-          app.nav.openSearch();
-          break;
-        case "yellow":
-          openList();
-          break;
-        case "blue":
-          app.nav.openSettings();
-          break;
-        case "prech":
-          if (app.prevPlaying) {
-            playChannel(app.prevPlaying);
-            showBanner();
-          }
-          break;
-        case "digit":
-          numberKey(String(e.keyCode >= 96 ? e.keyCode - 96 : e.keyCode - 48));
-          break;
-        case "playpause":
-        case "play":
-        case "pause":
-          app.player.togglePause();
-          pauseEl.className = "pausebadge" + (app.player.video.paused ? " show" : "");
-          break;
-        case "stop":
-          app.nav.stop();
-          pop(f);
-          break;
-        case "back":
-          if (banner.className.indexOf("show") >= 0) hideBanner();else pop(f);
-          break;
-        default:
-          return false;
-      }
-      return true;
-    };
-    f.onShow = function () {
-      app.nav.setVideoMode("full");
-      pauseEl.className = "pausebadge";
-      showBanner();
-    };
-    f.onUncover = function () {
-      app.nav.setVideoMode("full");
-    };
-    f.onHide = function () {
-      closeList();
-      hideBanner();
-    };
-    onEpgUpdate(function () {
-      if (!has(f)) return;
-      if (banner.className.indexOf("show") >= 0) renderBanner();
-      if (f.chlist) f.chlist.list.render();
-    });
-    onChange(function (what) {
-      if (!has(f) || top() !== f) return;
-      if (what === "fav" && f.chlist) f.chlist.list.render();
-    });
-    app.player.on(function (state) {
-      if (has(f) && top() === f && state === "error") showBanner();
-    });
-    return f;
   }
   var qrcode = function qrcode(typeNumber, errorCorrectionLevel) {
     var PAD0 = 236;
@@ -2819,9 +2179,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         var mod = !test && (bits >> i & 1) == 1;
         _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
       }
-      for (var _i2 = 0; _i2 < 18; _i2 += 1) {
-        var _mod = !test && (bits >> _i2 & 1) == 1;
-        _modules[_i2 % 3 + _moduleCount - 8 - 3][Math.floor(_i2 / 3)] = _mod;
+      for (var _i = 0; _i < 18; _i += 1) {
+        var _mod = !test && (bits >> _i & 1) == 1;
+        _modules[_i % 3 + _moduleCount - 8 - 3][Math.floor(_i / 3)] = _mod;
       }
     };
     var setupTypeInfo = function setupTypeInfo(test, maskPattern) {
@@ -2837,14 +2197,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           _modules[_moduleCount - 15 + i][8] = mod;
         }
       }
-      for (var _i3 = 0; _i3 < 15; _i3 += 1) {
-        var _mod2 = !test && (bits >> _i3 & 1) == 1;
-        if (_i3 < 8) {
-          _modules[8][_moduleCount - _i3 - 1] = _mod2;
-        } else if (_i3 < 9) {
-          _modules[8][15 - _i3 - 1 + 1] = _mod2;
+      for (var _i2 = 0; _i2 < 15; _i2 += 1) {
+        var _mod2 = !test && (bits >> _i2 & 1) == 1;
+        if (_i2 < 8) {
+          _modules[8][_moduleCount - _i2 - 1] = _mod2;
+        } else if (_i2 < 9) {
+          _modules[8][15 - _i2 - 1 + 1] = _mod2;
         } else {
-          _modules[8][15 - _i3 - 1] = _mod2;
+          _modules[8][15 - _i2 - 1] = _mod2;
         }
       }
       _modules[_moduleCount - 8][8] = !test;
@@ -2905,29 +2265,29 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         var rawPoly = _qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
         var modPoly = rawPoly.mod(rsPoly);
         ecdata[r] = new Array(rsPoly.getLength() - 1);
-        for (var _i4 = 0; _i4 < ecdata[r].length; _i4 += 1) {
-          var modIndex = _i4 + modPoly.getLength() - ecdata[r].length;
-          ecdata[r][_i4] = modIndex >= 0 ? modPoly.getAt(modIndex) : 0;
+        for (var _i3 = 0; _i3 < ecdata[r].length; _i3 += 1) {
+          var modIndex = _i3 + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][_i3] = modIndex >= 0 ? modPoly.getAt(modIndex) : 0;
         }
       }
       var totalCodeCount = 0;
-      for (var _i5 = 0; _i5 < rsBlocks.length; _i5 += 1) {
-        totalCodeCount += rsBlocks[_i5].totalCount;
+      for (var _i4 = 0; _i4 < rsBlocks.length; _i4 += 1) {
+        totalCodeCount += rsBlocks[_i4].totalCount;
       }
       var data = new Array(totalCodeCount);
       var index = 0;
-      for (var _i6 = 0; _i6 < maxDcCount; _i6 += 1) {
+      for (var _i5 = 0; _i5 < maxDcCount; _i5 += 1) {
         for (var _r = 0; _r < rsBlocks.length; _r += 1) {
-          if (_i6 < dcdata[_r].length) {
-            data[index] = dcdata[_r][_i6];
+          if (_i5 < dcdata[_r].length) {
+            data[index] = dcdata[_r][_i5];
             index += 1;
           }
         }
       }
-      for (var _i7 = 0; _i7 < maxEcCount; _i7 += 1) {
+      for (var _i6 = 0; _i6 < maxEcCount; _i6 += 1) {
         for (var _r2 = 0; _r2 < rsBlocks.length; _r2 += 1) {
-          if (_i7 < ecdata[_r2].length) {
-            data[index] = ecdata[_r2][_i7];
+          if (_i6 < ecdata[_r2].length) {
+            data[index] = ecdata[_r2][_i6];
             index += 1;
           }
         }
@@ -2944,8 +2304,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         data.write(buffer);
       }
       var totalDataCount = 0;
-      for (var _i8 = 0; _i8 < rsBlocks.length; _i8 += 1) {
-        totalDataCount += rsBlocks[_i8].dataCount;
+      for (var _i7 = 0; _i7 < rsBlocks.length; _i7 += 1) {
+        totalDataCount += rsBlocks[_i7].dataCount;
       }
       if (buffer.getLengthInBits() > totalDataCount * 8) {
         throw "code length overflow. (" + buffer.getLengthInBits() + ">" + totalDataCount * 8 + ")";
@@ -3012,8 +2372,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             data.write(buffer);
           }
           var totalDataCount = 0;
-          for (var _i9 = 0; _i9 < rsBlocks.length; _i9++) {
-            totalDataCount += rsBlocks[_i9].dataCount;
+          for (var _i8 = 0; _i8 < rsBlocks.length; _i8++) {
+            totalDataCount += rsBlocks[_i8].dataCount;
           }
           if (buffer.getLengthInBits() <= totalDataCount * 8) {
             break;
@@ -3528,11 +2888,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     for (var i = 0; i < 8; i += 1) {
       EXP_TABLE[i] = 1 << i;
     }
-    for (var _i0 = 8; _i0 < 256; _i0 += 1) {
-      EXP_TABLE[_i0] = EXP_TABLE[_i0 - 4] ^ EXP_TABLE[_i0 - 5] ^ EXP_TABLE[_i0 - 6] ^ EXP_TABLE[_i0 - 8];
+    for (var _i9 = 8; _i9 < 256; _i9 += 1) {
+      EXP_TABLE[_i9] = EXP_TABLE[_i9 - 4] ^ EXP_TABLE[_i9 - 5] ^ EXP_TABLE[_i9 - 6] ^ EXP_TABLE[_i9 - 8];
     }
-    for (var _i1 = 0; _i1 < 255; _i1 += 1) {
-      LOG_TABLE[EXP_TABLE[_i1]] = _i1;
+    for (var _i0 = 0; _i0 < 255; _i0 += 1) {
+      LOG_TABLE[EXP_TABLE[_i0]] = _i0;
     }
     var _this = {};
     _this.glog = function (n) {
@@ -3592,8 +2952,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       for (var i = 0; i < _this.getLength(); i += 1) {
         num2[i] = _this.getAt(i);
       }
-      for (var _i10 = 0; _i10 < e.getLength(); _i10 += 1) {
-        num2[_i10] ^= QRMath.gexp(QRMath.glog(e.getAt(_i10)) + ratio);
+      for (var _i1 = 0; _i1 < e.getLength(); _i1 += 1) {
+        num2[_i1] ^= QRMath.gexp(QRMath.glog(e.getAt(_i1)) + ratio);
       }
       return _qrPolynomial(num2, 0).mod(e);
     };
@@ -4192,7 +3552,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         return !f.show || f.show(values);
       });
     }
-    function build() {
+    function build2() {
       clear(body);
       rows = [];
       visible().forEach(function (f) {
@@ -4282,7 +3642,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               return o[0];
             });
             values[r.field.key] = cycle(vals, values[r.field.key], k === "left" ? -1 : 1);
-            build();
+            build2();
           } else if (r.isSave && k === "right") {
             focus++;
             draw();
@@ -4299,7 +3659,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               return o[0];
             });
             values[r.field.key] = cycle(_vals, values[r.field.key], 1);
-            build();
+            build2();
           } else {
             editing = r;
             draw();
@@ -4313,7 +3673,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       },
       onShow: function onShow() {
         app.nav.setVideoMode("hidden");
-        build();
+        build2();
       },
       onUncover: function onUncover() {
         app.nav.setVideoMode("hidden");
@@ -4470,6 +3830,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           delete settings.recent[def.id];
           delete settings.lastChannel[def.id];
           delete settings.hiddenGroups[def.id];
+          delete settings.groupEdits[def.id];
           cacheDel("pl:" + def.id);
           if (active) settings.activeId = settings.playlists.length ? settings.playlists[0].id : "";
           save();
@@ -4550,24 +3911,189 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     if (epg.state === "none") return "Ingen k\xE4lla";
     return "\u2013";
   }
-  function hiddenGroupsScreen() {
-    var pid = app.def.id;
-    push(menuScreen("Dolda grupper", function () {
-      var hidden = listFor(settings.hiddenGroups, pid);
-      return app.model.groups.map(function (g) {
-        return {
-          label: g.name,
+  function findGroup(orig) {
+    var gs = allGroups();
+    for (var i = 0; i < gs.length; i++) if (gs[i].orig === orig) return gs[i];
+    return null;
+  }
+  function renameGroupForm(orig) {
+    var g = findGroup(orig);
+    if (!g) return;
+    var values = {
+      name: g.name
+    };
+    push(formScreen("Byt namn p\xE5 grupp", [{
+      key: "name",
+      label: "Nytt namn",
+      type: "text",
+      placeholder: orig,
+      help: "Originalnamn: " + orig + ". L\xE4mna tomt f\xF6r att \xE5terg\xE5 till originalnamnet."
+    }], values, function (v) {
+      renameGroup(orig, v.name);
+      toast("Gruppen heter nu " + (v.name || orig));
+      return "";
+    }, "Redigera grupper"));
+  }
+  function channelEditor(orig) {
+    push(menuScreen("Kanaler i " + ((findGroup(orig) || {}).name || orig), function () {
+      var g = findGroup(orig);
+      if (!g) return [];
+      var items = [{
+        type: "head",
+        label: g.channels.length + " av " + g.all.length + " kanaler visas"
+      }];
+      g.all.forEach(function (c) {
+        items.push({
+          label: (settings.showNumbers ? c.num + "   " : "") + c.name,
           value: function value() {
-            return hidden.indexOf(g.name) >= 0 ? "Dold" : "Visas";
+            return isHiddenChannel(c) ? "Borttagen" : "Visas";
           },
+          help: "OK f\xF6r att ta bort kanalen fr\xE5n gruppen eller l\xE4gga tillbaka den.",
           action: function action() {
-            var i = hidden.indexOf(g.name);
-            if (i >= 0) hidden.splice(i, 1);else hidden.push(g.name);
-            save();
+            setChannelHidden(c, !isHiddenChannel(c));
           }
-        };
+        });
       });
-    }, "Inst\xE4llningar"));
+      return items;
+    }, "Redigera grupper"));
+  }
+  function groupMenu(orig, onMove) {
+    var g = findGroup(orig);
+    if (!g) return;
+    var items = [{
+      label: "Byt namn",
+      action: function action() {
+        renameGroupForm(orig);
+      }
+    }, {
+      label: "Ta bort eller l\xE4gg tillbaka kanaler",
+      action: function action() {
+        channelEditor(orig);
+      }
+    }, onMove && {
+      label: "Flytta gruppen",
+      action: onMove
+    }, {
+      label: g.hidden ? "Visa gruppen igen" : "D\xF6lj gruppen",
+      danger: !g.hidden,
+      action: function action() {
+        setGroupHidden(orig, !g.hidden);
+      }
+    }];
+    if (g.name !== orig) items.splice(1, 0, {
+      label: "\xC5terst\xE4ll originalnamnet (" + orig + ")",
+      action: function action() {
+        renameGroup(orig, "");
+      }
+    });
+    return menuDialog(g.name, items.filter(Boolean));
+  }
+  function openGroupEditor(startOrig, startMoving) {
+    var root = el("div", "screen");
+    root.appendChild(el("div", "crumb", "Inst\xE4llningar"));
+    root.appendChild(el("h1", "", "Redigera grupper"));
+    var help = el("div", "mhelp");
+    root.appendChild(help);
+    var moving = startMoving ? startOrig : null;
+    var list = new VList({
+      itemHeight: 80,
+      height: 800,
+      top: 170,
+      left: 100,
+      width: 1060,
+      skip: function skip(it) {
+        return it.type === "head";
+      },
+      render: function render(it, i, f) {
+        var n = el("div", "mitem" + (it.type === "head" ? " head" : "") + (f ? " focus" : "") + (moving && it.orig === moving ? " moving" : ""));
+        if (it.type === "head") {
+          n.appendChild(el("div", "l", it.label));
+          return n;
+        }
+        if (it.reset) {
+          n.appendChild(el("div", "l", it.label));
+          return n;
+        }
+        n.appendChild(el("div", "l ellipsis", (moving === it.orig ? "\u21C5  " : "") + it.g.name + (it.g.name !== it.orig ? "   (" + it.orig + ")" : "")));
+        var hiddenCount = it.g.all.length - it.g.channels.length;
+        n.appendChild(el("div", "v", it.g.hidden ? "Dold" : it.g.channels.length + " kanaler" + (hiddenCount ? " \xB7 " + hiddenCount + " borttagna" : "")));
+        return n;
+      }
+    });
+    root.appendChild(list.el);
+    function items() {
+      var out = [{
+        type: "head",
+        label: "Grupper"
+      }];
+      allGroups().forEach(function (g) {
+        out.push({
+          orig: g.orig,
+          g
+        });
+      });
+      out.push({
+        type: "head",
+        label: "\xD6vrigt"
+      });
+      out.push({
+        reset: true,
+        label: "\xC5terst\xE4ll ursprunglig ordning"
+      });
+      return out;
+    }
+    function refresh(focusOrig) {
+      var its = items();
+      var f = list.focus;
+      if (focusOrig) {
+        for (var i = 0; i < its.length; i++) if (its[i].orig === focusOrig) f = i;
+      }
+      list.setItems(its, f);
+      help.textContent = moving ? "Flytta gruppen med upp/ner. Tryck OK eller Tillbaka n\xE4r du \xE4r klar." : "OK f\xF6r att byta namn, ta bort kanaler, flytta eller d\xF6lja gruppen. Ordningen och namnen g\xE4ller i guiden och kanallistan.";
+    }
+    var scr = {
+      el: root,
+      onKey: function onKey(k) {
+        var cur = list.current();
+        if (moving) {
+          if (k === "up" || k === "down") {
+            if (moveGroup(moving, k === "up" ? -1 : 1)) refresh(moving);
+          } else if (k === "ok" || k === "back") {
+            var m = moving;
+            moving = null;
+            refresh(m);
+            toast("Ordningen har sparats");
+          }
+          return true;
+        }
+        if (k === "up") list.move(-1);else if (k === "down") list.move(1);else if (k === "chup") list.move(-8);else if (k === "chdown") list.move(8);else if (k === "ok" && cur) {
+          if (cur.reset) {
+            dialog("\xC5terst\xE4ll ordningen?", "Grupperna sorteras som i spellistan. Namn och borttagna kanaler beh\xE5lls.", ["\xC5terst\xE4ll", "Avbryt"]).then(function (i) {
+              if (i === 0) {
+                resetGroupOrder();
+                refresh();
+              }
+            });
+          } else if (cur.orig) {
+            var orig = cur.orig;
+            groupMenu(orig, function () {
+              moving = orig;
+              refresh(orig);
+            });
+          }
+        } else if (k === "back") pop(scr);
+        return true;
+      },
+      onShow: function onShow() {
+        app.nav.setVideoMode("hidden");
+        refresh(startOrig);
+      },
+      onUncover: function onUncover() {
+        app.nav.setVideoMode("hidden");
+        refresh();
+      }
+    };
+    push(scr);
   }
   function openSettings() {
     push(menuScreen("Inst\xE4llningar", function () {
@@ -4727,12 +4253,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }
       });
       if (app.model) items.push({
-        label: "Dolda grupper",
+        label: "Redigera grupper",
         value: function value() {
-          return listFor(settings.hiddenGroups, app.def.id).length + " st";
+          return allGroups().length + " grupper";
         },
-        action: hiddenGroupsScreen,
-        help: "V\xE4lj vilka grupper som ska visas i guiden."
+        action: function action() {
+          openGroupEditor();
+        },
+        help: "Byt namn p\xE5 grupper, \xE4ndra ordningen, d\xF6lj grupper och ta bort kanaler fr\xE5n en grupp."
       });
       items.push({
         type: "head",
@@ -4741,7 +4269,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       items.push({
         label: "Luma IPTV",
         value: function value() {
-          return "version 0.1.1";
+          return "version 0.1.2";
         },
         help: "Gratis IPTV-spelare f\xF6r TizenBrew. Appen inneh\xE5ller inga kanaler \u2013 du anv\xE4nder din egen spellista."
       });
@@ -4940,6 +4468,757 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
     };
     return scr;
+  }
+  var ROWS = 7;
+  var ROW_H = 74;
+  var WIN = 120 * 6e4;
+  var TL_W = 1480;
+  var PPM = TL_W / WIN;
+  var HALF = 30 * 6e4;
+  function floorHalf(t) {
+    return Math.floor(t / HALF) * HALF;
+  }
+  function createGuide() {
+    var root = el("div", "guide");
+    root.appendChild(el("div", "g-preview-frame"));
+    var clock = el("div", "g-clock");
+    var epgState = el("div", "g-epgstate");
+    var info = el("div", "g-info");
+    var timebar = el("div", "g-timebar");
+    var rowsEl = el("div", "g-rows");
+    var emptyEl = el("div", "g-empty");
+    var hints = el("div", "hints");
+    hints.innerHTML = '<span><i class="k-ok">OK</i>Spela \xB7 OK igen = helsk\xE4rm</span><span><i class="k-red"></i>Favorit</span><span><i class="k-green"></i>S\xF6k</span><span><i class="k-yellow"></i>Grupper</span><span><i class="k-blue"></i>Inst\xE4llningar</span><span><i class="k-ok">H\xE5ll OK</i>Kanalmeny</span>';
+    [clock, epgState, info, timebar, rowsEl, emptyEl, hints].forEach(function (n) {
+      root.appendChild(n);
+    });
+    var g = {
+      el: root,
+      row: 0,
+      topRow: 0,
+      focusTime: Date.now(),
+      winStart: floorHalf(Date.now()),
+      list: [],
+      groupsPanel: null,
+      numBuf: "",
+      numTimer: null
+    };
+    function channels() {
+      return g.list;
+    }
+    function focusedChannel() {
+      return g.list[g.row] || null;
+    }
+    function progAt(list, t) {
+      if (!list) return null;
+      for (var i = 0; i < list.length; i++) if (list[i][0] <= t && list[i][1] > t) return list[i];
+      return null;
+    }
+    function resetTime() {
+      var now = Date.now();
+      g.focusTime = now;
+      g.winStart = floorHalf(now);
+    }
+    function ensureRowVisible() {
+      if (g.row < g.topRow) g.topRow = g.row;
+      if (g.row >= g.topRow + ROWS) g.topRow = g.row - ROWS + 1;
+      g.topRow = clamp(g.topRow, 0, Math.max(0, g.list.length - ROWS));
+    }
+    function ensureTimeVisible() {
+      var now = Date.now();
+      var minStart = floorHalf(now) - HALF;
+      while (g.focusTime >= g.winStart + WIN - 15 * 6e4) g.winStart += HALF;
+      while (g.focusTime < g.winStart && g.winStart > minStart) g.winStart -= HALF;
+      if (g.winStart < minStart) g.winStart = minStart;
+    }
+    function syncList(keepUid) {
+      g.list = channelsIn(app.groupKey);
+      var idx = -1;
+      var uid2 = keepUid || app.playing && app.playing.uid;
+      if (uid2) {
+        for (var i = 0; i < g.list.length; i++) if (g.list[i].uid === uid2) {
+          idx = i;
+          break;
+        }
+      }
+      g.row = idx >= 0 ? idx : clamp(g.row, 0, Math.max(0, g.list.length - 1));
+      g.topRow = g.row - Math.floor(ROWS / 2);
+      ensureRowVisible();
+    }
+    function renderClock() {
+      var now = Date.now();
+      clock.innerHTML = "";
+      clock.appendChild(el("b", "", hhmm(now)));
+      clock.appendChild(document.createTextNode(dayLabel(now)));
+      var s = "";
+      if (epg.state === "loading") s = "Laddar programguide\u2026";else if (epg.state === "error") s = "Programguide: " + epg.error;else if (epg.state === "none") s = "Ingen programguide (l\xE4gg till EPG-adress i inst\xE4llningar)";
+      epgState.textContent = s;
+    }
+    function renderInfo() {
+      clear(info);
+      var c = focusedChannel();
+      if (!c) return;
+      var chan = el("div", "g-chan");
+      chan.appendChild(logoImg(c.logo));
+      if (settings.showNumbers) chan.appendChild(el("span", "num", String(c.num)));
+      chan.appendChild(el("span", "name ellipsis", c.name));
+      info.appendChild(chan);
+      var list = programmes(c);
+      var p = progAt(list, g.focusTime);
+      var now = Date.now();
+      if (p) {
+        info.appendChild(el("div", "g-title ellipsis", p[2] || "Utan titel"));
+        var meta = el("div", "g-meta");
+        var live = p[0] <= now && p[1] > now;
+        if (live) meta.appendChild(el("span", "live", "NU"));
+        meta.appendChild(document.createTextNode(hhmm(p[0]) + " \u2013 " + hhmm(p[1]) + "   \xB7   " + Math.round((p[1] - p[0]) / 6e4) + " min   \xB7   " + dayLabel(p[0]) + (p[4] ? "   \xB7   " + p[4] : "")));
+        info.appendChild(meta);
+        if (live) {
+          var bar = el("div", "g-prog");
+          var fill = el("div");
+          fill.style.width = Math.round(100 * (now - p[0]) / (p[1] - p[0])) + "%";
+          bar.appendChild(fill);
+          info.appendChild(bar);
+        }
+        if (p[3]) info.appendChild(el("div", "g-desc", p[3]));
+      } else {
+        info.appendChild(el("div", "g-title ellipsis", c.name));
+        info.appendChild(el("div", "g-meta", list ? "Ingen programinformation" : epg.state === "ready" || epg.state === "loading" ? "H\xE4mtar programinformation\u2026" : c.group));
+      }
+    }
+    function renderTimebar() {
+      clear(timebar);
+      var gn = el("div", "g-groupname ellipsis", groupName(app.groupKey) + "  (" + g.list.length + ")");
+      timebar.appendChild(gn);
+      for (var t = g.winStart; t < g.winStart + WIN; t += HALF) {
+        var tick = el("div", "g-tick", hhmm(t));
+        tick.style.left = 400 + Math.round((t - g.winStart) * PPM) + "px";
+        timebar.appendChild(tick);
+      }
+      timebar.appendChild(el("div", "g-day", dayLabel(g.winStart)));
+    }
+    function renderRows() {
+      clear(rowsEl);
+      var now = Date.now();
+      var winEnd = g.winStart + WIN;
+      for (var r = g.topRow; r < Math.min(g.list.length, g.topRow + ROWS); r++) {
+        var c = g.list[r];
+        var focusRow = r === g.row;
+        var row = el("div", "g-row" + (focusRow ? " focus" : ""));
+        row.style.top = (r - g.topRow) * ROW_H + "px";
+        var ch = el("div", "g-ch");
+        if (settings.showNumbers) ch.appendChild(el("span", "num", String(c.num)));
+        ch.appendChild(logoImg(c.logo));
+        ch.appendChild(el("span", "name ellipsis", c.name));
+        if (isFav(c)) ch.appendChild(el("span", "fav", "\u2605"));
+        if (app.playing && app.playing.uid === c.uid) ch.appendChild(el("span", "eq"));
+        row.appendChild(ch);
+        var progs = el("div", "g-progs");
+        var list = programmes(c);
+        var anyFocus = false;
+        if (list && list.length) {
+          for (var i = 0; i < list.length; i++) {
+            var p = list[i];
+            if (p[1] <= g.winStart || p[0] >= winEnd) continue;
+            var x0 = Math.max(0, (p[0] - g.winStart) * PPM);
+            var x1 = Math.min(TL_W, (p[1] - g.winStart) * PPM);
+            if (x1 - x0 < 2) continue;
+            var isFocus = focusRow && p[0] <= g.focusTime && p[1] > g.focusTime;
+            if (isFocus) anyFocus = true;
+            var cls = "g-p" + (isFocus ? " focus" : "") + (p[0] <= now && p[1] > now ? " now" : "") + (p[1] <= now ? " past" : "");
+            var b = el("div", cls);
+            b.style.left = Math.round(x0) + 2 + "px";
+            b.style.width = Math.max(0, Math.round(x1 - x0) - 4) + "px";
+            if (x1 - x0 > 40) {
+              b.appendChild(el("div", "t ellipsis", p[2]));
+              if (x1 - x0 > 150) b.appendChild(el("div", "s ellipsis", hhmm(p[0]) + " \u2013 " + hhmm(p[1])));
+            }
+            progs.appendChild(b);
+          }
+        }
+        if (!list || !list.length || focusRow && !anyFocus && !progAt(list, g.focusTime)) {
+          if (!list || !list.length) {
+            var _b = el("div", "g-p empty" + (focusRow ? " focus" : ""));
+            _b.style.left = "2px";
+            _b.style.width = TL_W - 4 + "px";
+            _b.appendChild(el("div", "t ellipsis", list ? c.name : epg.state === "loading" || epg.state === "ready" ? "\u2026" : c.name));
+            progs.appendChild(_b);
+          }
+        }
+        row.appendChild(progs);
+        rowsEl.appendChild(row);
+      }
+      if (now >= g.winStart && now < winEnd) {
+        var line = el("div", "g-nowline");
+        line.style.left = 400 + Math.round((now - g.winStart) * PPM) + "px";
+        rowsEl.appendChild(line);
+      }
+      if (!g.list.length) {
+        emptyEl.style.display = "block";
+        emptyEl.textContent = app.groupKey === "fav" ? "Inga favoriter \xE4n. Markera en kanal och tryck p\xE5 den r\xF6da knappen." : app.groupKey === "recent" ? "Du har inte tittat p\xE5 n\xE5gra kanaler \xE4n." : "Gruppen \xE4r tom.";
+      } else {
+        emptyEl.style.display = "none";
+      }
+    }
+    function render() {
+      renderClock();
+      renderInfo();
+      renderTimebar();
+      renderRows();
+      if (g.groupsPanel) g.groupsPanel.list.render();
+    }
+    g.render = render;
+    function openGroups() {
+      if (g.groupsPanel) return;
+      var panel = el("div", "panel");
+      panel.style.width = "560px";
+      panel.appendChild(el("h2", "", "Grupper"));
+      var items = specialGroups().concat(visibleGroups().map(function (x) {
+        return {
+          key: x.key,
+          name: x.name,
+          count: x.channels.length
+        };
+      }));
+      items[2].sep = true;
+      var list = new VList({
+        itemHeight: 68,
+        height: 1080 - 130,
+        top: 120,
+        width: 560,
+        render: function render(it, i, f) {
+          var n = el("div", "gitem" + (f ? " focus" : "") + (it.key === app.groupKey ? " active" : "") + (it.sep ? " sep" : ""));
+          n.appendChild(el("span", "n ellipsis", it.name));
+          n.appendChild(el("span", "c", String(it.key === "fav" || it.key === "recent" ? channelsIn(it.key).length : it.count)));
+          return n;
+        }
+      });
+      panel.appendChild(list.el);
+      var idx = 0;
+      for (var i = 0; i < items.length; i++) if (items[i].key === app.groupKey) idx = i;
+      list.setItems(items, idx);
+      root.appendChild(panel);
+      g.groupsPanel = {
+        el: panel,
+        list
+      };
+    }
+    function closeGroups() {
+      if (!g.groupsPanel) return;
+      root.removeChild(g.groupsPanel.el);
+      g.groupsPanel = null;
+    }
+    function groupsKey(k) {
+      var list = g.groupsPanel.list;
+      if (k === "up") list.move(-1);else if (k === "down") list.move(1);else if (k === "chup") list.move(-ROWS);else if (k === "chdown") list.move(ROWS);else if (k === "ok") {
+        var it = list.current();
+        closeGroups();
+        setGroup(it.key);
+        syncList();
+        resetTime();
+        render();
+      } else if (k === "longok" || k === "red") {
+        var _it = list.current();
+        if (_it.key === "recent") {
+          menuDialog("Senast sedda", [{
+            label: "Rensa listan",
+            danger: true,
+            action: function action() {
+              clearRecent();
+              closeGroups();
+              syncList();
+              openGroups();
+              render();
+            }
+          }]);
+        } else if (_it.key.indexOf("g:") === 0) {
+          var orig = _it.key.slice(2);
+          closeGroups();
+          groupMenu(orig, function () {
+            openGroupEditor(orig, true);
+          });
+        }
+      } else if (k === "back" || k === "right" || k === "yellow") {
+        closeGroups();
+        render();
+      }
+      return true;
+    }
+    function channelMenu(c) {
+      if (!c) return;
+      var gname = displayGroup(c.group);
+      menuDialog(c.name, [{
+        label: "Spela i helsk\xE4rm",
+        action: function action() {
+          playChannel(c);
+          app.nav.openFullscreen();
+        }
+      }, {
+        label: isFav(c) ? "Ta bort fr\xE5n favoriter" : "L\xE4gg till i favoriter",
+        action: function action() {
+          toggleFav(c);
+        }
+      }, {
+        label: "Ta bort fr\xE5n gruppen \u201D" + gname + "\u201D",
+        danger: true,
+        action: function action() {
+          setChannelHidden(c, true);
+          syncList();
+          render();
+          toast("Kanalen \xE4r borttagen. L\xE4gg tillbaka den under Inst\xE4llningar \u2192 Redigera grupper.", 5e3);
+        }
+      }, app.groupKey !== "g:" + c.group && {
+        label: "G\xE5 till gruppen \u201D" + gname + "\u201D",
+        action: function action() {
+          setGroup("g:" + c.group);
+          syncList(c.uid);
+          render();
+        }
+      }, {
+        label: "Redigera gruppen \u201D" + gname + "\u201D\u2026",
+        action: function action() {
+          groupMenu(c.group, function () {
+            openGroupEditor(c.group, true);
+          });
+        }
+      }].filter(Boolean));
+    }
+    function moveRow(d) {
+      if (!g.list.length) return;
+      var n = g.list.length;
+      if (Math.abs(d) === 1) g.row = (g.row + d + n) % n;else g.row = clamp(g.row + d, 0, n - 1);
+      ensureRowVisible();
+      render();
+    }
+    function moveTime(d) {
+      var c = focusedChannel();
+      if (!c) return false;
+      var list = programmes(c);
+      var now = Date.now();
+      var cur = progAt(list, g.focusTime);
+      if (d < 0) {
+        if (!list || !list.length || !cur || cur[0] <= now) {
+          if (g.focusTime > now + 6e4 && list && list.length) {
+            resetTime();
+            render();
+            return true;
+          }
+          openGroups();
+          return true;
+        }
+        var prev = null;
+        for (var i = 0; i < list.length; i++) if (list[i][1] <= cur[0]) prev = list[i];
+        if (!prev) return true;
+        g.focusTime = Math.max(prev[0], now);
+      } else {
+        if (!list || !list.length) return true;
+        var next = null;
+        var ref = cur ? cur[1] : g.focusTime;
+        for (var _i10 = 0; _i10 < list.length; _i10++) if (list[_i10][0] >= ref) {
+          next = list[_i10];
+          break;
+        }
+        if (!next) return true;
+        g.focusTime = next[0] + 1;
+      }
+      ensureTimeVisible();
+      render();
+      return true;
+    }
+    function numberKey(d) {
+      g.numBuf = (g.numBuf + d).slice(-4);
+      clearTimeout(g.numTimer);
+      epgState.textContent = "Kanal: " + g.numBuf;
+      g.numTimer = setTimeout(function () {
+        var num = parseInt(g.numBuf, 10);
+        g.numBuf = "";
+        var found = -1;
+        for (var i = 0; i < g.list.length; i++) if (g.list[i].num === num) {
+          found = i;
+          break;
+        }
+        if (found < 0) {
+          var c = findByNumber(num);
+          if (c) {
+            setGroup("all");
+            syncList(c.uid);
+          }
+        } else {
+          g.row = found;
+          ensureRowVisible();
+        }
+        render();
+      }, 1300);
+    }
+    g.onKey = function (k, e) {
+      if (g.groupsPanel) return groupsKey(k);
+      var c = focusedChannel();
+      switch (k) {
+        case "up":
+          moveRow(-1);
+          break;
+        case "down":
+          moveRow(1);
+          break;
+        case "chup":
+          moveRow(-ROWS);
+          break;
+        case "chdown":
+          moveRow(ROWS);
+          break;
+        case "left":
+          moveTime(-1);
+          break;
+        case "right":
+          moveTime(1);
+          break;
+        case "ok":
+          if (!c) {
+            openGroups();
+            break;
+          }
+          if (app.playing && app.playing.uid === c.uid && app.player.state !== "error") app.nav.openFullscreen();else playChannel(c);
+          break;
+        case "longok":
+          channelMenu(c);
+          break;
+        case "red":
+          if (c) toggleFav(c);
+          break;
+        case "green":
+          app.nav.openSearch();
+          break;
+        case "yellow":
+          openGroups();
+          break;
+        case "blue":
+          app.nav.openSettings();
+          break;
+        case "digit":
+          numberKey(String(e.keyCode >= 96 ? e.keyCode - 96 : e.keyCode - 48));
+          break;
+        case "playpause":
+        case "play":
+        case "pause":
+          app.player.togglePause();
+          break;
+        case "stop":
+          app.nav.stop();
+          break;
+        case "back":
+          if (Math.abs(g.focusTime - Date.now()) > 6e4) {
+            resetTime();
+            render();
+          } else app.nav.exit();
+          break;
+        default:
+          return false;
+      }
+      return true;
+    };
+    g.onShow = function () {
+      app.nav.setVideoMode("preview");
+      syncList();
+      resetTime();
+      render();
+    };
+    g.onUncover = function () {
+      app.nav.setVideoMode("preview");
+      syncList(focusedChannel() && focusedChannel().uid);
+      render();
+    };
+    g.onCover = function () {};
+    var pending = false;
+    function soon() {
+      if (pending) return;
+      pending = true;
+      setTimeout(function () {
+        pending = false;
+        if (has(g)) render();
+      }, 60);
+    }
+    onEpgUpdate(soon);
+    onChange(function (what) {
+      if (!has(g)) return;
+      if (what === "model" || what === "group") syncList(focusedChannel() && focusedChannel().uid);
+      soon();
+    });
+    setInterval(function () {
+      if (!has(g)) return;
+      var now = Date.now();
+      if (g.focusTime < now) g.focusTime = now;
+      if (g.winStart < floorHalf(now) - HALF) g.winStart = floorHalf(now);
+      if (top() === g) render();else renderClock();
+    }, 3e4);
+    return g;
+  }
+  function createFullscreen() {
+    var root = el("div", "full");
+    var banner = el("div", "banner");
+    var numEl = el("div", "numentry");
+    var pauseEl = el("div", "pausebadge", "\u275A\u275A  Pausad");
+    root.appendChild(banner);
+    root.appendChild(numEl);
+    root.appendChild(pauseEl);
+    var f = {
+      el: root,
+      bannerTimer: null,
+      bannerLong: false,
+      chlist: null,
+      numBuf: "",
+      numTimer: null
+    };
+    function renderBanner() {
+      clear(banner);
+      var c = app.playing;
+      if (!c) return;
+      var row = el("div", "b-row");
+      row.appendChild(logoImg(c.logo, "b-logo"));
+      var main = el("div", "b-main");
+      var chLine = el("div", "b-ch ellipsis");
+      chLine.appendChild(el("span", "num", String(c.num)));
+      chLine.appendChild(document.createTextNode(c.name + (isFav(c) ? "  \u2605" : "")));
+      main.appendChild(chLine);
+      var nn = nowNext(c);
+      var now = Date.now();
+      if (nn.now) {
+        var p = nn.now;
+        main.appendChild(el("div", "b-title ellipsis", p[2]));
+        main.appendChild(el("div", "b-time", hhmm(p[0]) + " \u2013 " + hhmm(p[1]) + "   \xB7   " + Math.max(0, Math.round((p[1] - now) / 6e4)) + " min kvar"));
+        var bar = el("div", "b-prog");
+        var fill = el("div");
+        fill.style.width = Math.round(100 * (now - p[0]) / (p[1] - p[0])) + "%";
+        bar.appendChild(fill);
+        main.appendChild(bar);
+        if (f.bannerLong && p[3]) main.appendChild(el("div", "b-desc", p[3]));
+      } else {
+        main.appendChild(el("div", "b-title ellipsis", nn.loaded ? "Ingen programinformation" : c.group));
+      }
+      if (nn.next) main.appendChild(el("div", "b-next ellipsis", "Sedan  " + hhmm(nn.next[0]) + "   " + nn.next[2]));
+      row.appendChild(main);
+      row.appendChild(el("div", "b-clock", hhmm(now)));
+      banner.appendChild(row);
+    }
+    function showBanner(long) {
+      f.bannerLong = !!long;
+      renderBanner();
+      banner.className = "banner show";
+      clearTimeout(f.bannerTimer);
+      f.bannerTimer = setTimeout(hideBanner, long ? 1e4 : 5e3);
+    }
+    function hideBanner() {
+      clearTimeout(f.bannerTimer);
+      banner.className = "banner";
+    }
+    function groupKeys() {
+      var keys = specialGroups().map(function (s) {
+        return s.key;
+      }).concat(visibleGroups().map(function (x) {
+        return x.key;
+      }));
+      return keys.filter(function (k) {
+        return k === app.groupKey || channelsIn(k).length > 0;
+      });
+    }
+    function openList() {
+      hideBanner();
+      if (f.chlist) return;
+      var panel = el("div", "panel chlist");
+      var hdr = el("div", "hdr ellipsis");
+      panel.appendChild(hdr);
+      var list = new VList({
+        itemHeight: 88,
+        height: 1080 - 130,
+        top: 120,
+        width: 780,
+        render: function render(c, i, focused) {
+          var n = el("div", "citem" + (focused ? " focus" : "") + (app.playing && app.playing.uid === c.uid ? " playing" : ""));
+          if (settings.showNumbers) n.appendChild(el("span", "num", String(c.num)));
+          n.appendChild(logoImg(c.logo));
+          var txt = el("div", "txt");
+          txt.appendChild(el("div", "n ellipsis", c.name + (isFav(c) ? "  \u2605" : "")));
+          var nn = nowNext(c);
+          if (nn.now) {
+            txt.appendChild(el("div", "p ellipsis", hhmm(nn.now[0]) + "  " + nn.now[2]));
+            var bar = el("div", "bar");
+            var fill = el("div");
+            fill.style.width = Math.round(100 * (Date.now() - nn.now[0]) / (nn.now[1] - nn.now[0])) + "%";
+            bar.appendChild(fill);
+            txt.appendChild(bar);
+          }
+          n.appendChild(txt);
+          return n;
+        }
+      });
+      panel.appendChild(list.el);
+      root.appendChild(panel);
+      f.chlist = {
+        el: panel,
+        list,
+        hdr,
+        key: app.groupKey
+      };
+      fillList(app.groupKey);
+    }
+    function fillList(key) {
+      var L = f.chlist;
+      L.key = key;
+      var chs = channelsIn(key);
+      var idx = 0;
+      if (app.playing) {
+        for (var i = 0; i < chs.length; i++) if (chs[i].uid === app.playing.uid) {
+          idx = i;
+          break;
+        }
+      }
+      L.hdr.innerHTML = "";
+      L.hdr.appendChild(document.createTextNode(groupName(key) + "  "));
+      L.hdr.appendChild(el("span", "", "\u25C0 \u25B6 byt grupp"));
+      L.list.setItems(chs, idx);
+    }
+    function closeList() {
+      if (!f.chlist) return;
+      root.removeChild(f.chlist.el);
+      f.chlist = null;
+    }
+    function listKey(k) {
+      var L = f.chlist;
+      if (k === "up") L.list.move(-1);else if (k === "down") L.list.move(1);else if (k === "chup") L.list.move(-10);else if (k === "chdown") L.list.move(10);else if (k === "left" || k === "right") {
+        var keys = groupKeys();
+        var i = keys.indexOf(L.key);
+        i = (i + (k === "left" ? -1 : 1) + keys.length) % keys.length;
+        fillList(keys[i]);
+      } else if (k === "ok") {
+        var c = L.list.current();
+        if (c) {
+          if (L.key !== app.groupKey) app.groupKey = L.key;
+          playChannel(c);
+          closeList();
+          showBanner();
+        }
+      } else if (k === "red") {
+        var _c = L.list.current();
+        if (_c) {
+          toggleFav(_c);
+          L.list.render();
+        }
+      } else if (k === "back") {
+        closeList();
+      }
+      return true;
+    }
+    function numberKey(d) {
+      f.numBuf = (f.numBuf + d).slice(-4);
+      numEl.textContent = f.numBuf;
+      numEl.className = "numentry show";
+      clearTimeout(f.numTimer);
+      f.numTimer = setTimeout(function () {
+        var c = findByNumber(parseInt(f.numBuf, 10));
+        f.numBuf = "";
+        numEl.className = "numentry";
+        if (c) {
+          if (channelsIn(app.groupKey).indexOf(c) < 0) app.groupKey = "all";
+          playChannel(c);
+          showBanner();
+        }
+      }, 1500);
+    }
+    f.onKey = function (k, e) {
+      if (f.chlist) return listKey(k);
+      switch (k) {
+        case "up":
+        case "chup":
+          zap(1);
+          showBanner();
+          break;
+        case "down":
+        case "chdown":
+          zap(-1);
+          showBanner();
+          break;
+        case "ok":
+          if (app.player.state === "error") {
+            app.player.retry();
+            showBanner();
+          } else openList();
+          break;
+        case "left":
+          openList();
+          break;
+        case "right":
+        case "info":
+          if (banner.className.indexOf("show") >= 0 && !f.bannerLong) showBanner(true);else if (banner.className.indexOf("show") >= 0) hideBanner();else showBanner(false);
+          break;
+        case "longok":
+          openList();
+          break;
+        case "red":
+          if (app.playing) {
+            toggleFav(app.playing);
+            showBanner();
+          }
+          break;
+        case "green":
+          app.nav.openSearch();
+          break;
+        case "yellow":
+          openList();
+          break;
+        case "blue":
+          app.nav.openSettings();
+          break;
+        case "prech":
+          if (app.prevPlaying) {
+            playChannel(app.prevPlaying);
+            showBanner();
+          }
+          break;
+        case "digit":
+          numberKey(String(e.keyCode >= 96 ? e.keyCode - 96 : e.keyCode - 48));
+          break;
+        case "playpause":
+        case "play":
+        case "pause":
+          app.player.togglePause();
+          pauseEl.className = "pausebadge" + (app.player.video.paused ? " show" : "");
+          break;
+        case "stop":
+          app.nav.stop();
+          pop(f);
+          break;
+        case "back":
+          if (banner.className.indexOf("show") >= 0) hideBanner();else pop(f);
+          break;
+        default:
+          return false;
+      }
+      return true;
+    };
+    f.onShow = function () {
+      app.nav.setVideoMode("full");
+      pauseEl.className = "pausebadge";
+      showBanner();
+    };
+    f.onUncover = function () {
+      app.nav.setVideoMode("full");
+    };
+    f.onHide = function () {
+      closeList();
+      hideBanner();
+    };
+    onEpgUpdate(function () {
+      if (!has(f)) return;
+      if (banner.className.indexOf("show") >= 0) renderBanner();
+      if (f.chlist) f.chlist.list.render();
+    });
+    onChange(function (what) {
+      if (!has(f) || top() !== f) return;
+      if (what === "fav" && f.chlist) f.chlist.list.render();
+    });
+    app.player.on(function (state) {
+      if (has(f) && top() === f && state === "error") showBanner();
+    });
+    return f;
   }
   var guide = null;
   var full = null;

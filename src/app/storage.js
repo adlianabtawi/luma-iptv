@@ -11,6 +11,7 @@ const DEFAULTS = {
   favorites: {},
   recent: {},
   hiddenGroups: {},
+  groupEdits: {},
   epgOffset: 0,
   epgDays: 2,
   engine: 'auto',

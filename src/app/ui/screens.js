@@ -1,7 +1,7 @@
 // Menyer, formulär, sök och välkomstskärm.
 import { el, clear, logoImg, hhmm, fullDate, uid, toast } from '../util';
 import { VList, push, pop, dialog, menuDialog } from './core';
-import { app, search, playChannel, loadActive, channelsIn, clearRecent } from '../state';
+import { app, search, playChannel, loadActive, channelsIn, clearRecent, allGroups, renameGroup, moveGroup, resetGroupOrder, setGroupHidden, setChannelHidden, isHiddenChannel } from '../state';
 import { settings, save, listFor, cacheDel } from '../storage';
 import { epg, loadEpg, nowNext } from '../epg';
 import { net } from '../net';
@@ -278,6 +278,7 @@ function playlistMenu(def) {
         delete settings.recent[def.id];
         delete settings.lastChannel[def.id];
         delete settings.hiddenGroups[def.id];
+        delete settings.groupEdits[def.id];
         cacheDel('pl:' + def.id);
         if (active) settings.activeId = settings.playlists.length ? settings.playlists[0].id : '';
         save();
@@ -350,22 +351,127 @@ function epgStatusText() {
   return '–';
 }
 
-function hiddenGroupsScreen() {
-  const pid = app.def.id;
-  push(menuScreen('Dolda grupper', function () {
-    const hidden = listFor(settings.hiddenGroups, pid);
-    return app.model.groups.map(function (g) {
-      return {
-        label: g.name,
-        value: function () { return hidden.indexOf(g.name) >= 0 ? 'Dold' : 'Visas'; },
-        action: function () {
-          const i = hidden.indexOf(g.name);
-          if (i >= 0) hidden.splice(i, 1); else hidden.push(g.name);
-          save();
-        }
-      };
+// ------------------------------------------------------------ Redigera grupper
+function findGroup(orig) {
+  const gs = allGroups();
+  for (let i = 0; i < gs.length; i++) if (gs[i].orig === orig) return gs[i];
+  return null;
+}
+
+export function renameGroupForm(orig) {
+  const g = findGroup(orig);
+  if (!g) return;
+  const values = { name: g.name };
+  push(formScreen('Byt namn på grupp', [{ key: 'name', label: 'Nytt namn', type: 'text', placeholder: orig,
+    help: 'Originalnamn: ' + orig + '. Lämna tomt för att återgå till originalnamnet.' }], values, function (v) {
+    renameGroup(orig, v.name);
+    toast('Gruppen heter nu ' + (v.name || orig));
+    return '';
+  }, 'Redigera grupper'));
+}
+
+// Kanaler i en grupp: visa eller ta bort (dölj) var och en
+export function channelEditor(orig) {
+  push(menuScreen('Kanaler i ' + ((findGroup(orig) || {}).name || orig), function () {
+    const g = findGroup(orig);
+    if (!g) return [];
+    const items = [{ type: 'head', label: g.channels.length + ' av ' + g.all.length + ' kanaler visas' }];
+    g.all.forEach(function (c) {
+      items.push({
+        label: (settings.showNumbers ? c.num + '   ' : '') + c.name,
+        value: function () { return isHiddenChannel(c) ? 'Borttagen' : 'Visas'; },
+        help: 'OK för att ta bort kanalen från gruppen eller lägga tillbaka den.',
+        action: function () { setChannelHidden(c, !isHiddenChannel(c)); }
+      });
     });
-  }, 'Inställningar'));
+    return items;
+  }, 'Redigera grupper'));
+}
+
+export function groupMenu(orig, onMove) {
+  const g = findGroup(orig);
+  if (!g) return;
+  const items = [
+    { label: 'Byt namn', action: function () { renameGroupForm(orig); } },
+    { label: 'Ta bort eller lägg tillbaka kanaler', action: function () { channelEditor(orig); } },
+    onMove && { label: 'Flytta gruppen', action: onMove },
+    { label: g.hidden ? 'Visa gruppen igen' : 'Dölj gruppen', danger: !g.hidden, action: function () { setGroupHidden(orig, !g.hidden); } }
+  ];
+  if (g.name !== orig) items.splice(1, 0, { label: 'Återställ originalnamnet (' + orig + ')', action: function () { renameGroup(orig, ''); } });
+  return menuDialog(g.name, items.filter(Boolean));
+}
+
+// Lista med alla grupper. OK = meny, i flyttläge flyttar upp/ner gruppen.
+export function openGroupEditor(startOrig, startMoving) {
+  const root = el('div', 'screen');
+  root.appendChild(el('div', 'crumb', 'Inställningar'));
+  root.appendChild(el('h1', '', 'Redigera grupper'));
+  const help = el('div', 'mhelp');
+  root.appendChild(help);
+  let moving = startMoving ? startOrig : null;
+  const list = new VList({
+    itemHeight: 80,
+    height: 800,
+    top: 170,
+    left: 100,
+    width: 1060,
+    skip: function (it) { return it.type === 'head'; },
+    render: function (it, i, f) {
+      const n = el('div', 'mitem' + (it.type === 'head' ? ' head' : '') + (f ? ' focus' : '') + (moving && it.orig === moving ? ' moving' : ''));
+      if (it.type === 'head') { n.appendChild(el('div', 'l', it.label)); return n; }
+      if (it.reset) { n.appendChild(el('div', 'l', it.label)); return n; }
+      n.appendChild(el('div', 'l ellipsis', (moving === it.orig ? '⇅  ' : '') + it.g.name + (it.g.name !== it.orig ? '   (' + it.orig + ')' : '')));
+      const hiddenCount = it.g.all.length - it.g.channels.length;
+      n.appendChild(el('div', 'v', it.g.hidden ? 'Dold' : it.g.channels.length + ' kanaler' + (hiddenCount ? ' · ' + hiddenCount + ' borttagna' : '')));
+      return n;
+    }
+  });
+  root.appendChild(list.el);
+
+  function items() {
+    const out = [{ type: 'head', label: 'Grupper' }];
+    allGroups().forEach(function (g) { out.push({ orig: g.orig, g: g }); });
+    out.push({ type: 'head', label: 'Övrigt' });
+    out.push({ reset: true, label: 'Återställ ursprunglig ordning' });
+    return out;
+  }
+
+  function refresh(focusOrig) {
+    const its = items();
+    let f = list.focus;
+    if (focusOrig) for (let i = 0; i < its.length; i++) if (its[i].orig === focusOrig) f = i;
+    list.setItems(its, f);
+    help.textContent = moving
+      ? 'Flytta gruppen med upp/ner. Tryck OK eller Tillbaka när du är klar.'
+      : 'OK för att byta namn, ta bort kanaler, flytta eller dölja gruppen. Ordningen och namnen gäller i guiden och kanallistan.';
+  }
+
+  const scr = {
+    el: root,
+    onKey: function (k) {
+      const cur = list.current();
+      if (moving) {
+        if (k === 'up' || k === 'down') { if (moveGroup(moving, k === 'up' ? -1 : 1)) refresh(moving); } else if (k === 'ok' || k === 'back') { const m = moving; moving = null; refresh(m); toast('Ordningen har sparats'); }
+        return true;
+      }
+      if (k === 'up') list.move(-1);
+      else if (k === 'down') list.move(1);
+      else if (k === 'chup') list.move(-8);
+      else if (k === 'chdown') list.move(8);
+      else if (k === 'ok' && cur) {
+        if (cur.reset) {
+          dialog('Återställ ordningen?', 'Grupperna sorteras som i spellistan. Namn och borttagna kanaler behålls.', ['Återställ', 'Avbryt']).then(function (i) { if (i === 0) { resetGroupOrder(); refresh(); } });
+        } else if (cur.orig) {
+          const orig = cur.orig;
+          groupMenu(orig, function () { moving = orig; refresh(orig); });
+        }
+      } else if (k === 'back') pop(scr);
+      return true;
+    },
+    onShow: function () { app.nav.setVideoMode('hidden'); refresh(startOrig); },
+    onUncover: function () { app.nav.setVideoMode('hidden'); refresh(); }
+  };
+  push(scr);
 }
 
 export function openSettings() {
@@ -416,7 +522,8 @@ export function openSettings() {
     if (app.model) items.push({ label: 'Rensa senast sedda', value: function () { return listFor(settings.recent, app.def.id).length + ' kanaler'; },
       help: 'Tömmer listan Senast sedda för den här spellistan. Favoriterna påverkas inte.',
       action: function () { dialog('Rensa senast sedda?', 'Favoriterna påverkas inte.', ['Rensa', 'Avbryt']).then(function (i) { if (i === 0) clearRecent(); }); } });
-    if (app.model) items.push({ label: 'Dolda grupper', value: function () { return listFor(settings.hiddenGroups, app.def.id).length + ' st'; }, action: hiddenGroupsScreen, help: 'Välj vilka grupper som ska visas i guiden.' });
+    if (app.model) items.push({ label: 'Redigera grupper', value: function () { return allGroups().length + ' grupper'; }, action: function () { openGroupEditor(); },
+      help: 'Byt namn på grupper, ändra ordningen, dölj grupper och ta bort kanaler från en grupp.' });
 
     items.push({ type: 'head', label: 'Om' });
     items.push({ label: 'Luma IPTV', value: function () { return 'version __VERSION__'; }, help: 'Gratis IPTV-spelare för TizenBrew. Appen innehåller inga kanaler – du använder din egen spellista.' });

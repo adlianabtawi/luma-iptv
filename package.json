@@ -1,6 +1,6 @@
 {
   "name": "luma-iptv",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Gratis IPTV-spelare för Samsung-TV via TizenBrew – M3U, Xtream Codes och programguide (EPG).",
   "packageType": "app",
   "appName": "Luma IPTV",

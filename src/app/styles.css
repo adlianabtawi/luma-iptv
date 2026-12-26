@@ -141,6 +141,9 @@ body { font-family: "SamsungOneUI", "SamsungOne", "Samsung Sans", Roboto, "Segoe
 .mitem.focus { background: #1e88e5; }
 .mitem.focus .v, .mitem.focus .v:before, .mitem.focus .v:after { color: #fff; }
 .mitem.danger .l { color: #f28b82; }
+.mitem.moving { background: #2b3a4c; border: 2px solid #fdd663; }
+.mitem.moving.focus { background: #fdd663; }
+.mitem.moving.focus .l, .mitem.moving.focus .v { color: #0b0e12; }
 .mitem.focus.danger .l { color: #fff; }
 .mhelp { position: absolute; left: 1220px; top: 170px; width: 600px; font-size: 26px; line-height: 38px; color: #9aa0a6; }
 

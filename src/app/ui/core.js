@@ -169,7 +169,7 @@ export function menuDialog(title, items) {
       onKey: function (k) {
         if (k === 'up') list.move(-1);
         else if (k === 'down') list.move(1);
-        else if (k === 'ok') { pop(scr); const it = list.current(); resolve(it); if (it && it.action) it.action(); } else if (k === 'back') { pop(scr); resolve(null); }
+        else if (k === 'ok') { const it = list.current(); if (it && it.action) it.action(); pop(scr); resolve(it); } else if (k === 'back') { pop(scr); resolve(null); }
         return true;
       }
     };
