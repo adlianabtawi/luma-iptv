@@ -1,6 +1,6 @@
 // Huvudvyn: programdetaljer + förhandsvisning överst, EPG-rutnät nedanför (likt TiviMate).
 import { el, clear, hhmm, dayLabel, logoImg, clamp } from '../util';
-import { app, channelsIn, groupName, specialGroups, visibleGroups, setGroup, playChannel, isFav, toggleFav, hideGroup, onChange, findByNumber } from '../state';
+import { app, channelsIn, groupName, specialGroups, visibleGroups, setGroup, playChannel, isFav, toggleFav, hideGroup, clearRecent, onChange, findByNumber } from '../state';
 import { programmes, onEpgUpdate, epg } from '../epg';
 import { settings } from '../storage';
 import { VList, push, pop, has, top, menuDialog } from './core';
@@ -264,7 +264,9 @@ export function createGuide() {
       render();
     } else if (k === 'longok' || k === 'red') {
       const it = list.current();
-      if (it.key.indexOf('g:') === 0) {
+      if (it.key === 'recent') {
+        menuDialog('Senast sedda', [{ label: 'Rensa listan', danger: true, action: function () { clearRecent(); closeGroups(); syncList(); openGroups(); render(); } }]);
+      } else if (it.key.indexOf('g:') === 0) {
         menuDialog(it.name, [{ label: 'Dölj gruppen', action: function () { hideGroup(it.name); closeGroups(); syncList(); openGroups(); render(); } }]);
       }
     } else if (k === 'back' || k === 'right' || k === 'yellow') {

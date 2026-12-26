@@ -1,7 +1,7 @@
 // Menyer, formulär, sök och välkomstskärm.
 import { el, clear, logoImg, hhmm, fullDate, uid, toast } from '../util';
 import { VList, push, pop, dialog, menuDialog } from './core';
-import { app, search, playChannel, loadActive, channelsIn } from '../state';
+import { app, search, playChannel, loadActive, channelsIn, clearRecent } from '../state';
 import { settings, save, listFor, cacheDel } from '../storage';
 import { epg, loadEpg, nowNext } from '../epg';
 import { net } from '../net';
@@ -413,6 +413,9 @@ export function openSettings() {
 
     items.push({ type: 'head', label: 'Utseende' });
     items.push({ label: 'Visa kanalnummer', arrows: true, value: function () { return settings.showNumbers ? 'På' : 'Av'; }, action: function () { settings.showNumbers = !settings.showNumbers; save(); } });
+    if (app.model) items.push({ label: 'Rensa senast sedda', value: function () { return listFor(settings.recent, app.def.id).length + ' kanaler'; },
+      help: 'Tömmer listan Senast sedda för den här spellistan. Favoriterna påverkas inte.',
+      action: function () { dialog('Rensa senast sedda?', 'Favoriterna påverkas inte.', ['Rensa', 'Avbryt']).then(function (i) { if (i === 0) clearRecent(); }); } });
     if (app.model) items.push({ label: 'Dolda grupper', value: function () { return listFor(settings.hiddenGroups, app.def.id).length + ' st'; }, action: hiddenGroupsScreen, help: 'Välj vilka grupper som ska visas i guiden.' });
 
     items.push({ type: 'head', label: 'Om' });

@@ -1634,6 +1634,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     save();
     changed("fav");
   }
+  function clearRecent() {
+    if (!app.def) return;
+    settings.recent[app.def.id] = [];
+    save();
+    toast("Senast sedda har rensats");
+    changed("group");
+  }
   function hideGroup(name) {
     var list = listFor(settings.hiddenGroups, app.def.id);
     if (list.indexOf(name) < 0) list.push(name);
@@ -2212,7 +2219,19 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         render();
       } else if (k === "longok" || k === "red") {
         var _it = list.current();
-        if (_it.key.indexOf("g:") === 0) {
+        if (_it.key === "recent") {
+          menuDialog("Senast sedda", [{
+            label: "Rensa listan",
+            danger: true,
+            action: function action() {
+              clearRecent();
+              closeGroups();
+              syncList();
+              openGroups();
+              render();
+            }
+          }]);
+        } else if (_it.key.indexOf("g:") === 0) {
           menuDialog(_it.name, [{
             label: "D\xF6lj gruppen",
             action: function action() {
@@ -4696,6 +4715,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }
       });
       if (app.model) items.push({
+        label: "Rensa senast sedda",
+        value: function value() {
+          return listFor(settings.recent, app.def.id).length + " kanaler";
+        },
+        help: "T\xF6mmer listan Senast sedda f\xF6r den h\xE4r spellistan. Favoriterna p\xE5verkas inte.",
+        action: function action() {
+          dialog("Rensa senast sedda?", "Favoriterna p\xE5verkas inte.", ["Rensa", "Avbryt"]).then(function (i) {
+            if (i === 0) clearRecent();
+          });
+        }
+      });
+      if (app.model) items.push({
         label: "Dolda grupper",
         value: function value() {
           return listFor(settings.hiddenGroups, app.def.id).length + " st";
@@ -4710,7 +4741,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       items.push({
         label: "Luma IPTV",
         value: function value() {
-          return "version 0.1.0";
+          return "version 0.1.1";
         },
         help: "Gratis IPTV-spelare f\xF6r TizenBrew. Appen inneh\xE5ller inga kanaler \u2013 du anv\xE4nder din egen spellista."
       });

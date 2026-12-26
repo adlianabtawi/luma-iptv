@@ -84,6 +84,14 @@ export function toggleFav(c) {
   changed('fav');
 }
 
+export function clearRecent() {
+  if (!app.def) return;
+  settings.recent[app.def.id] = [];
+  save();
+  toast('Senast sedda har rensats');
+  changed('group');
+}
+
 export function hideGroup(name) {
   const list = listFor(settings.hiddenGroups, app.def.id);
   if (list.indexOf(name) < 0) list.push(name);
