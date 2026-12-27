@@ -6,7 +6,7 @@ A free IPTV player for Samsung TVs (Tizen) that runs as a **TizenBrew** module. 
 
 The app contains no channels. You use your own playlist (M3U or Xtream Codes).
 
-> The app's interface is currently in Swedish.
+> The app is available in English, Swedish and Arabic. Change the language under Settings → Appearance → Language.
 
 ## Features
 
@@ -72,12 +72,13 @@ Then open `http://127.0.0.1:8081/` in Chrome. The test playlist is at `http://12
 
 On a computer, use the arrow keys, Enter and Esc (back). F1–F4 are the coloured buttons, PgUp/PgDn are CH+/CH−, and the number keys work like on the remote.
 
-## Known limitations (version 0.1)
+## Known limitations
 
 - Live TV only. Movies and series (VOD) from Xtream and catch-up are not built in yet.
 - EPG in `.xz` format is not supported. Use `.xml` or `.xml.gz`.
 - No reminders or recording.
 - Audio tracks and subtitles cannot be selected.
+- In Arabic, the text runs right to left, but the screen layout itself is not mirrored.
 
 ## Legal
 

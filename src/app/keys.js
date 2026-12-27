@@ -1,11 +1,11 @@
-// Översätter tangentkoder (TV-fjärrkontroll + datortangentbord för test) till namn.
+// Translates key codes (TV remote + computer keyboard for testing) to names.
 
 const CODES = {
   37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok',
   10009: 'back', 8: 'back', 27: 'back', 461: 'back',
   427: 'chup', 428: 'chdown', 33: 'chup', 34: 'chdown',
   403: 'red', 404: 'green', 405: 'yellow', 406: 'blue',
-  112: 'red', 113: 'green', 114: 'yellow', 115: 'blue', // F1–F4 vid test på dator
+  112: 'red', 113: 'green', 114: 'yellow', 115: 'blue', // F1–F4 when testing on a computer
   457: 'info', 73: 'info', // I
   10252: 'playpause', 415: 'play', 19: 'pause', 413: 'stop', 412: 'rewind', 417: 'forward',
   10190: 'prech', 10073: 'chlist', 458: 'guide',
@@ -26,5 +26,5 @@ export function digitOf(e) {
   return -1;
 }
 
-// Nycklar som TizenBrew registrerar åt oss står i package.json ("keys").
-// Håll listan kort: om TV:n inte känner igen en nyckel startar inte modulen.
+// The keys TizenBrew registers for us are listed in package.json ("keys").
+// Keep the list short: if the TV does not recognise a key, the module does not start.

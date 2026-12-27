@@ -1,4 +1,5 @@
-// Huvudvyn: programdetaljer + förhandsvisning överst, EPG-rutnät nedanför (likt TiviMate).
+// Main view: programme details + preview at the top, EPG grid below (like TiviMate).
+import { t } from '../i18n';
 import { el, clear, hhmm, dayLabel, logoImg, clamp, toast } from '../util';
 import { app, channelsIn, groupName, specialGroups, visibleGroups, setGroup, playChannel, isFav, toggleFav, hideGroup, clearRecent, setChannelHidden, displayGroup, onChange, findByNumber } from '../state';
 import { programmes, onEpgUpdate, epg } from '../epg';
@@ -8,9 +9,9 @@ import { groupMenu, openGroupEditor } from './screens';
 
 const ROWS = 7;
 const ROW_H = 74;
-const WIN = 120 * 60000; // två timmar syns åt gången
+const WIN = 120 * 60000; // two hours are visible at a time
 const TL_W = 1480;
-const PPM = TL_W / WIN; // pixlar per ms
+const PPM = TL_W / WIN; // pixels per ms
 const HALF = 30 * 60000;
 
 function floorHalf(t) { return Math.floor(t / HALF) * HALF; }
@@ -25,9 +26,13 @@ export function createGuide() {
   const rowsEl = el('div', 'g-rows');
   const emptyEl = el('div', 'g-empty');
   const hints = el('div', 'hints');
-  hints.innerHTML = '<span><i class="k-ok">OK</i>Spela · OK igen = helskärm</span><span><i class="k-red"></i>Favorit</span>' +
-    '<span><i class="k-green"></i>Sök</span><span><i class="k-yellow"></i>Grupper</span><span><i class="k-blue"></i>Inställningar</span>' +
-    '<span><i class="k-ok">Håll OK</i>Kanalmeny</span>';
+  [['k-ok', t('OK'), t('Play · OK again = full screen')], ['k-red', '', t('Favorite')], ['k-green', '', t('Search')],
+    ['k-yellow', '', t('Groups')], ['k-blue', '', t('Settings')], ['k-ok', t('Hold OK'), t('Channel menu')]].forEach(function (h) {
+    const sp = el('span');
+    sp.appendChild(el('i', h[0], h[1]));
+    sp.appendChild(document.createTextNode(h[2]));
+    hints.appendChild(sp);
+  });
   [clock, epgState, info, timebar, rowsEl, emptyEl, hints].forEach(function (n) { root.appendChild(n); });
 
   const g = {
@@ -66,13 +71,13 @@ export function createGuide() {
 
   function ensureTimeVisible() {
     const now = Date.now();
-    const minStart = floorHalf(now) - HALF; // går att titta en halvtimme bakåt
+    const minStart = floorHalf(now) - HALF; // you can look half an hour back
     while (g.focusTime >= g.winStart + WIN - 15 * 60000) g.winStart += HALF;
     while (g.focusTime < g.winStart && g.winStart > minStart) g.winStart -= HALF;
     if (g.winStart < minStart) g.winStart = minStart;
   }
 
-  // Sätt fokus på spelande kanal (eller sparad position)
+  // Focus the playing channel (or the saved position)
   function syncList(keepUid) {
     g.list = channelsIn(app.groupKey);
     let idx = -1;
@@ -90,9 +95,9 @@ export function createGuide() {
     clock.appendChild(el('b', '', hhmm(now)));
     clock.appendChild(document.createTextNode(dayLabel(now)));
     let s = '';
-    if (epg.state === 'loading') s = 'Laddar programguide…';
-    else if (epg.state === 'error') s = 'Programguide: ' + epg.error;
-    else if (epg.state === 'none') s = 'Ingen programguide (lägg till EPG-adress i inställningar)';
+    if (epg.state === 'loading') s = t('Loading TV guide…');
+    else if (epg.state === 'error') s = t('TV guide: {error}', { error: epg.error });
+    else if (epg.state === 'none') s = t('No TV guide (add an EPG URL in settings)');
     epgState.textContent = s;
   }
 
@@ -109,11 +114,11 @@ export function createGuide() {
     const p = progAt(list, g.focusTime);
     const now = Date.now();
     if (p) {
-      info.appendChild(el('div', 'g-title ellipsis', p[2] || 'Utan titel'));
+      info.appendChild(el('div', 'g-title ellipsis', p[2] || t('Untitled')));
       const meta = el('div', 'g-meta');
       const live = p[0] <= now && p[1] > now;
-      if (live) meta.appendChild(el('span', 'live', 'NU'));
-      meta.appendChild(document.createTextNode(hhmm(p[0]) + ' – ' + hhmm(p[1]) + '   ·   ' + Math.round((p[1] - p[0]) / 60000) + ' min   ·   ' + dayLabel(p[0]) + (p[4] ? '   ·   ' + p[4] : '')));
+      if (live) meta.appendChild(el('span', 'live', t('NOW')));
+      meta.appendChild(document.createTextNode(hhmm(p[0]) + ' – ' + hhmm(p[1]) + '   ·   ' + t('{n} min', { n: Math.round((p[1] - p[0]) / 60000) }) + '   ·   ' + dayLabel(p[0]) + (p[4] ? '   ·   ' + p[4] : '')));
       info.appendChild(meta);
       if (live) {
         const bar = el('div', 'g-prog');
@@ -125,7 +130,7 @@ export function createGuide() {
       if (p[3]) info.appendChild(el('div', 'g-desc', p[3]));
     } else {
       info.appendChild(el('div', 'g-title ellipsis', c.name));
-      info.appendChild(el('div', 'g-meta', list ? 'Ingen programinformation' : (epg.state === 'ready' || epg.state === 'loading' ? 'Hämtar programinformation…' : c.group)));
+      info.appendChild(el('div', 'g-meta', list ? t('No programme information') : (epg.state === 'ready' || epg.state === 'loading' ? t('Loading programme information…') : displayGroup(c.group))));
     }
   }
 
@@ -181,7 +186,7 @@ export function createGuide() {
         }
       }
       if (!list || !list.length || (focusRow && !anyFocus && !progAt(list, g.focusTime))) {
-        // Tom ruta när programinformation saknas (eller i luckor)
+        // Empty block when programme information is missing (or in gaps)
         if (!list || !list.length) {
           const b = el('div', 'g-p empty' + (focusRow ? ' focus' : ''));
           b.style.left = '2px';
@@ -200,8 +205,8 @@ export function createGuide() {
     }
     if (!g.list.length) {
       emptyEl.style.display = 'block';
-      emptyEl.textContent = app.groupKey === 'fav' ? 'Inga favoriter än. Markera en kanal och tryck på den röda knappen.' :
-        app.groupKey === 'recent' ? 'Du har inte tittat på några kanaler än.' : 'Gruppen är tom.';
+      emptyEl.textContent = app.groupKey === 'fav' ? t('No favorites yet. Select a channel and press the red button.') :
+        app.groupKey === 'recent' ? t('You have not watched any channels yet.') : t('This group is empty.');
     } else {
       emptyEl.style.display = 'none';
     }
@@ -216,12 +221,12 @@ export function createGuide() {
   }
   g.render = render;
 
-  // ------------------------------------------------------------ grupper
+  // ------------------------------------------------------------ groups
   function openGroups() {
     if (g.groupsPanel) return;
     const panel = el('div', 'panel');
     panel.style.width = '560px';
-    panel.appendChild(el('h2', '', 'Grupper'));
+    panel.appendChild(el('h2', '', t('Groups')));
     const special = specialGroups();
     special[special.length - 1].sep = true;
     const items = special.concat(visibleGroups().map(function (x) { return { key: x.key, name: x.name, count: x.channels.length }; }));
@@ -267,7 +272,7 @@ export function createGuide() {
     } else if (k === 'longok' || k === 'red') {
       const it = list.current();
       if (it.key === 'recent') {
-        menuDialog('Senast sedda', [{ label: 'Rensa listan', danger: true, action: function () { clearRecent(); closeGroups(); syncList(); openGroups(); render(); } }]);
+        menuDialog(t('Recently watched'), [{ label: t('Clear the list'), danger: true, action: function () { clearRecent(); closeGroups(); syncList(); openGroups(); render(); } }]);
       } else if (it.key.indexOf('g:') === 0) {
         const orig = it.key.slice(2);
         closeGroups();
@@ -280,25 +285,25 @@ export function createGuide() {
     return true;
   }
 
-  // ------------------------------------------------------------ kanalmeny
+  // ------------------------------------------------------------ channel menu
   function channelMenu(c) {
     if (!c) return;
     const gname = displayGroup(c.group);
     menuDialog(c.name, [
-      { label: 'Spela i helskärm', action: function () { playChannel(c); app.nav.openFullscreen(); } },
-      { label: isFav(c) ? 'Ta bort från favoriter' : 'Lägg till i favoriter', action: function () { toggleFav(c); } },
-      { label: 'Ta bort från gruppen ”' + gname + '”', danger: true, action: function () {
+      { label: t('Play in full screen'), action: function () { playChannel(c); app.nav.openFullscreen(); } },
+      { label: isFav(c) ? t('Remove from favorites') : t('Add to favorites'), action: function () { toggleFav(c); } },
+      { label: t('Remove from group “{group}”', { group: gname }), danger: true, action: function () {
         setChannelHidden(c, true);
         syncList();
         render();
-        toast('Kanalen är borttagen. Lägg tillbaka den under Inställningar → Redigera grupper.', 5000);
+        toast(t('The channel was removed. Put it back under Settings → Edit groups.'), 5000);
       } },
-      app.groupKey !== 'g:' + c.group && { label: 'Gå till gruppen ”' + gname + '”', action: function () { setGroup('g:' + c.group); syncList(c.uid); render(); } },
-      { label: 'Redigera gruppen ”' + gname + '”…', action: function () { groupMenu(c.group, function () { openGroupEditor(c.group, true); }); } }
+      app.groupKey !== 'g:' + c.group && { label: t('Go to group “{group}”', { group: gname }), action: function () { setGroup('g:' + c.group); syncList(c.uid); render(); } },
+      { label: t('Edit group “{group}”…', { group: gname }), action: function () { groupMenu(c.group, function () { openGroupEditor(c.group, true); }); } }
     ].filter(Boolean));
   }
 
-  // ------------------------------------------------------------ tangenter
+  // ------------------------------------------------------------ keys
   function moveRow(d) {
     if (!g.list.length) return;
     const n = g.list.length;
@@ -316,7 +321,7 @@ export function createGuide() {
     const cur = progAt(list, g.focusTime);
     if (d < 0) {
       if (!list || !list.length || !cur || cur[0] <= now) {
-        // vid nuvarande program: öppna grupperna (som TiviMate)
+        // on the current programme: open the groups (like TiviMate)
         if (g.focusTime > now + 60000 && list && list.length) { resetTime(); render(); return true; }
         openGroups();
         return true;
@@ -341,7 +346,7 @@ export function createGuide() {
   function numberKey(d) {
     g.numBuf = (g.numBuf + d).slice(-4);
     clearTimeout(g.numTimer);
-    epgState.textContent = 'Kanal: ' + g.numBuf;
+    epgState.textContent = t('Channel: {n}', { n: g.numBuf });
     g.numTimer = setTimeout(function () {
       const num = parseInt(g.numBuf, 10);
       g.numBuf = '';
@@ -391,9 +396,9 @@ export function createGuide() {
 
   g.onShow = function () { app.nav.setVideoMode('preview'); syncList(); resetTime(); render(); };
   g.onUncover = function () { app.nav.setVideoMode('preview'); syncList(focusedChannel() && focusedChannel().uid); render(); };
-  g.onCover = function () { /* låt förhandsvisningen spela vidare */ };
+  g.onCover = function () { /* let the preview keep playing */ };
 
-  // Uppdatera när data ändras
+  // Re-render when data changes
   let pending = false;
   function soon() {
     if (pending) return;

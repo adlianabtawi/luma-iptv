@@ -1,4 +1,5 @@
-// Grundbyggstenar för vyerna: skärmstack och en virtualiserad lista.
+// Basic building blocks for the views: a screen stack and a virtualised list.
+import { t } from '../i18n';
 import { el, clear, clamp } from '../util';
 
 const stack = [];
@@ -27,7 +28,7 @@ export function pop(screen) {
 export function top() { return stack[stack.length - 1]; }
 export function has(screen) { return stack.indexOf(screen) >= 0; }
 
-// Tar bort allt ovanför (och inklusive) skärmar av viss typ
+// Removes everything above the given screen
 export function popTo(screen) {
   while (stack.length && top() !== screen) pop();
 }
@@ -40,12 +41,12 @@ export function dispatchKey(name, e) {
   for (let i = stack.length - 1; i >= 0; i--) {
     const s = stack[i];
     if (s.onKey && s.onKey(name, e) !== false) return true;
-    if (s.modal !== false) return true; // modala skärmar släpper inte igenom tangenter
+    if (s.modal !== false) return true; // modal screens don't let keys through
   }
   return false;
 }
 
-// Virtualiserad lista: ritar bara de rader som syns.
+// Virtualised list: draws only the visible rows.
 export class VList {
   constructor(opts) {
     this.itemHeight = opts.itemHeight;
@@ -60,7 +61,7 @@ export class VList {
     this.el.style.top = (opts.top || 0) + 'px';
     this.el.style.width = (opts.width || 600) + 'px';
     this.el.style.height = this.height + 'px';
-    this.skip = opts.skip || null; // funktion(item) -> true om raden inte kan fokuseras
+    this.skip = opts.skip || null; // function(item) -> true if the row cannot be focused
   }
 
   get rows() { return Math.floor(this.height / this.itemHeight); }
@@ -116,7 +117,7 @@ export class VList {
   }
 }
 
-// En enkel bekräftelsedialog. Returnerar index för valt alternativ (eller -1 vid Tillbaka).
+// A simple confirmation dialog. Returns the index of the chosen option (or -1 on Back).
 export function dialog(title, text, buttons) {
   return new Promise(function (resolve) {
     const back = el('div', 'dlg-back');
@@ -124,7 +125,7 @@ export function dialog(title, text, buttons) {
     box.appendChild(el('h2', '', title));
     if (text) box.appendChild(el('p', '', text));
     const btns = el('div', 'btns');
-    const nodes = (buttons || ['OK']).map(function (b) { const n = el('div', 'btn', b); btns.appendChild(n); return n; });
+    const nodes = (buttons || [t('OK')]).map(function (b) { const n = el('div', 'btn', b); btns.appendChild(n); return n; });
     box.appendChild(btns);
     back.appendChild(box);
     let f = 0;
@@ -141,7 +142,7 @@ export function dialog(title, text, buttons) {
   });
 }
 
-// Meny i en dialogruta (t.ex. kanalmeny). items: [{label, action}]
+// Menu in a dialog (e.g. channel menu). items: [{label, action}]
 export function menuDialog(title, items) {
   return new Promise(function (resolve) {
     const back = el('div', 'dlg-back');

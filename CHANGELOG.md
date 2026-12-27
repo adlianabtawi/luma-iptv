@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 – 27 December 2026
+
+- **The app is now multilingual:** English (default), Swedish and Arabic. Choose the language under Settings → Appearance → Language.
+- **Phone page in your phone's language:** the page you reach through the QR code now follows your phone's language (English, Swedish or Arabic).
+- When adding an Xtream account from your phone, the server address no longer has to start with `http://`.
+- Error messages from the service on the TV are now in English.
+
 ## 0.1.2 – 26 December 2026
 
 - **Edit groups:** go to Settings → Edit groups (*Redigera grupper*) to change how your groups look.

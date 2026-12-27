@@ -1,5 +1,5 @@
-// Strömmande XMLTV-parser. Tar emot text i bitar (write) så att stora
-// EPG-filer kan läsas utan att hela filen ligger i minnet.
+// Streaming XMLTV parser. Receives text in chunks (write) so that large
+// EPG files can be read without holding the whole file in memory.
 
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
@@ -99,7 +99,7 @@ export class XmltvParser {
       let start;
       let isProg;
       if (p < 0 && c < 0) {
-        // Behåll bara slutet ifall en tagg är avklippt
+        // Keep only the tail in case a tag is cut off
         const lt = buf.lastIndexOf('<');
         pos = lt >= pos ? lt : buf.length;
         break;
@@ -108,7 +108,7 @@ export class XmltvParser {
       const endTag = isProg ? '</programme>' : '</channel>';
       const end = buf.indexOf(endTag, start);
       if (end < 0) {
-        // Självstängande <channel id="x"/>
+        // Self-closing <channel id="x"/>
         if (!isProg) {
           const gt = buf.indexOf('>', start);
           if (gt > 0 && buf.charAt(gt - 1) === '/') {

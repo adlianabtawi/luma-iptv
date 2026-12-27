@@ -1,6 +1,7 @@
-// Helskärmsvisning med infobanner, kanallista och sifferval.
+// Full-screen view with info banner, channel list and number entry.
+import { t } from '../i18n';
 import { el, clear, hhmm, logoImg } from '../util';
-import { app, zap, playChannel, channelsIn, groupName, specialGroups, visibleGroups, toggleFav, isFav, findByNumber, onChange } from '../state';
+import { app, zap, playChannel, channelsIn, groupName, specialGroups, visibleGroups, toggleFav, isFav, findByNumber, displayGroup, onChange } from '../state';
 import { nowNext, onEpgUpdate } from '../epg';
 import { settings } from '../storage';
 import { VList, has, top, pop } from './core';
@@ -9,7 +10,7 @@ export function createFullscreen() {
   const root = el('div', 'full');
   const banner = el('div', 'banner');
   const numEl = el('div', 'numentry');
-  const pauseEl = el('div', 'pausebadge', '❚❚  Pausad');
+  const pauseEl = el('div', 'pausebadge', '❚❚  ' + t('Paused'));
   root.appendChild(banner);
   root.appendChild(numEl);
   root.appendChild(pauseEl);
@@ -40,7 +41,7 @@ export function createFullscreen() {
     if (nn.now) {
       const p = nn.now;
       main.appendChild(el('div', 'b-title ellipsis', p[2]));
-      main.appendChild(el('div', 'b-time', hhmm(p[0]) + ' – ' + hhmm(p[1]) + '   ·   ' + Math.max(0, Math.round((p[1] - now) / 60000)) + ' min kvar'));
+      main.appendChild(el('div', 'b-time', hhmm(p[0]) + ' – ' + hhmm(p[1]) + '   ·   ' + t('{n} min left', { n: Math.max(0, Math.round((p[1] - now) / 60000)) })));
       const bar = el('div', 'b-prog');
       const fill = el('div');
       fill.style.width = Math.round(100 * (now - p[0]) / (p[1] - p[0])) + '%';
@@ -48,9 +49,9 @@ export function createFullscreen() {
       main.appendChild(bar);
       if (f.bannerLong && p[3]) main.appendChild(el('div', 'b-desc', p[3]));
     } else {
-      main.appendChild(el('div', 'b-title ellipsis', nn.loaded ? 'Ingen programinformation' : c.group));
+      main.appendChild(el('div', 'b-title ellipsis', nn.loaded ? t('No programme information') : displayGroup(c.group)));
     }
-    if (nn.next) main.appendChild(el('div', 'b-next ellipsis', 'Sedan  ' + hhmm(nn.next[0]) + '   ' + nn.next[2]));
+    if (nn.next) main.appendChild(el('div', 'b-next ellipsis', t('Next') + '  ' + hhmm(nn.next[0]) + '   ' + nn.next[2]));
     row.appendChild(main);
     row.appendChild(el('div', 'b-clock', hhmm(now)));
     banner.appendChild(row);
@@ -69,7 +70,7 @@ export function createFullscreen() {
     banner.className = 'banner';
   }
 
-  // ------------------------------------------------------------ kanallista
+  // ------------------------------------------------------------ channel list
   function groupKeys() {
     const keys = specialGroups().map(function (s) { return s.key; }).concat(visibleGroups().map(function (x) { return x.key; }));
     return keys.filter(function (k) { return k === app.groupKey || channelsIn(k).length > 0; });
@@ -119,7 +120,7 @@ export function createFullscreen() {
     if (app.playing) for (let i = 0; i < chs.length; i++) if (chs[i].uid === app.playing.uid) { idx = i; break; }
     L.hdr.innerHTML = '';
     L.hdr.appendChild(document.createTextNode(groupName(key) + '  '));
-    L.hdr.appendChild(el('span', '', '◀ ▶ byt grupp'));
+    L.hdr.appendChild(el('span', '', '◀ ▶ ' + t('switch group')));
     L.list.setItems(chs, idx);
   }
 
@@ -157,7 +158,7 @@ export function createFullscreen() {
     return true;
   }
 
-  // ------------------------------------------------------------ sifferval
+  // ------------------------------------------------------------ number entry
   function numberKey(d) {
     f.numBuf = (f.numBuf + d).slice(-4);
     numEl.textContent = f.numBuf;
@@ -229,7 +230,7 @@ export function createFullscreen() {
     if (!has(f) || top() !== f) return;
     if (what === 'fav' && f.chlist) f.chlist.list.render();
   });
-  // Visa bannern när ett fel uppstår
+  // Show the banner when an error occurs
   app.player.on(function (state) {
     if (has(f) && top() === f && state === 'error') showBanner();
   });

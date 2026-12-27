@@ -1,5 +1,5 @@
-// Inställningar i localStorage, kanalcache i IndexedDB.
-// Alla TizenBrew-appar delar samma ursprung (127.0.0.1:8081), så nycklarna har prefix.
+// Settings in localStorage, channel cache in IndexedDB.
+// All TizenBrew apps share the same origin (127.0.0.1:8081), so the keys are prefixed.
 
 const KEY = 'luma-iptv.settings';
 
@@ -18,6 +18,7 @@ const DEFAULTS = {
   xtreamFormat: 'm3u8',
   ua: '',
   autoplay: 'preview', // 'preview' | 'fullscreen' | 'off'
+  lang: 'en',
   showNumbers: true,
   recentEnabled: true,
   inboxSeen: 0
@@ -36,7 +37,7 @@ function load() {
 }
 
 export function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (e) { /* fullt */ }
+  try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (e) { /* full */ }
 }
 
 export function activePlaylist() {

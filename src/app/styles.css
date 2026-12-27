@@ -1,5 +1,5 @@
-/* Luma IPTV – ritat för 1920x1080 och skalas till skärmen. Inga CSS-variabler, grid eller flex-gap
-   eftersom äldre Tizen-webbläsare saknar stöd. */
+/* Luma IPTV – designed for 1920x1080 and scaled to the screen. No CSS variables, grid or flex gap
+   because older Tizen browsers do not support them. */
 
 html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
 body { font-family: "SamsungOneUI", "SamsungOne", "Samsung Sans", Roboto, "Segoe UI", Arial, sans-serif; color: #e8eaed; -webkit-font-smoothing: antialiased; }
@@ -76,7 +76,7 @@ body { font-family: "SamsungOneUI", "SamsungOne", "Samsung Sans", Roboto, "Segoe
 .k-red { background: #e53935; } .k-green { background: #43a047; } .k-yellow { background: #fdd835; } .k-blue { background: #1e88e5; }
 .hints .k-ok { width: auto; height: auto; border: 1px solid #5f6368; padding: 0 8px; font-style: normal; font-size: 18px; border-radius: 4px; }
 
-/* ------------------------------------------------------------ Grupppanel */
+/* ------------------------------------------------------------ Groups panel */
 .panel { position: absolute; left: 0; top: 0; height: 1080px; background: rgba(9,12,16,0.97); z-index: 15; box-shadow: 20px 0 60px rgba(0,0,0,0.6); }
 .panel h2 { margin: 0; height: 110px; line-height: 140px; padding-left: 48px; font-size: 30px; font-weight: 600; color: #9aa0a6; }
 .vlist { position: absolute; overflow: hidden; }
@@ -89,7 +89,7 @@ body { font-family: "SamsungOneUI", "SamsungOne", "Samsung Sans", Roboto, "Segoe
 .gitem.focus .n, .gitem.focus .c { color: #fff; }
 .gitem.sep { border-bottom: 1px solid #232a33; }
 
-/* ------------------------------------------------------------ Fullskärm */
+/* ------------------------------------------------------------ Full screen */
 .full { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 10; }
 .banner { position: absolute; left: 0; right: 0; bottom: 0; height: 330px; padding: 90px 80px 0; background: -webkit-linear-gradient(top, rgba(0,0,0,0), rgba(0,0,0,0.85) 40%, rgba(0,0,0,0.95)); background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.85) 40%, rgba(0,0,0,0.95)); display: none; }
 .banner.show { display: block; }
@@ -128,7 +128,7 @@ body { font-family: "SamsungOneUI", "SamsungOne", "Samsung Sans", Roboto, "Segoe
 .pausebadge { position: absolute; left: 80px; top: 60px; font-size: 40px; background: rgba(0,0,0,0.6); padding: 10px 26px; border-radius: 8px; display: none; }
 .pausebadge.show { display: block; }
 
-/* ------------------------------------------------------------ Menyer och formulär */
+/* ------------------------------------------------------------ Menus and forms */
 .screen { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #0b0e12; z-index: 20; }
 .screen h1 { position: absolute; left: 120px; top: 60px; margin: 0; font-size: 48px; font-weight: 700; }
 .screen .crumb { position: absolute; left: 120px; top: 36px; font-size: 22px; color: #5f6368; }
@@ -159,7 +159,7 @@ body { font-family: "SamsungOneUI", "SamsungOne", "Samsung Sans", Roboto, "Segoe
 .fbtn { display: inline-block; margin: 26px 24px 0 36px; height: 72px; line-height: 72px; padding: 0 48px; font-size: 30px; border-radius: 8px; background: #1b1f24; }
 .fbtn.focus { background: #1e88e5; }
 
-/* ------------------------------------------------------------ Välkomstskärm */
+/* ------------------------------------------------------------ Welcome screen */
 .welcome .brand { position: absolute; left: 120px; top: 140px; font-size: 84px; font-weight: 800; letter-spacing: -1px; }
 .welcome .brand span { color: #4fc3f7; }
 .welcome .sub { position: absolute; left: 124px; top: 260px; width: 820px; font-size: 30px; line-height: 44px; color: #9aa0a6; }
@@ -172,7 +172,7 @@ body { font-family: "SamsungOneUI", "SamsungOne", "Samsung Sans", Roboto, "Segoe
 .qrbox .url { font-size: 28px; color: #4fc3f7; margin-top: 24px; font-weight: 600; }
 .qrbox.off .qr { display: none; }
 
-/* ------------------------------------------------------------ Dialog, sök, toast */
+/* ------------------------------------------------------------ Dialog, search, toast */
 .dlg-back { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: rgba(0,0,0,0.7); z-index: 30; }
 .dlg { position: absolute; left: 460px; top: 300px; width: 1000px; background: #161b22; border-radius: 12px; padding: 48px 56px 40px; box-shadow: 0 20px 80px rgba(0,0,0,0.7); }
 .dlg h2 { margin: 0 0 18px; font-size: 38px; }
@@ -193,3 +193,14 @@ body { font-family: "SamsungOneUI", "SamsungOne", "Samsung Sans", Roboto, "Segoe
 .loading-screen { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #0b0e12; z-index: 25; text-align: center; padding-top: 420px; }
 .loading-screen .spinner { margin: 0 auto 30px; }
 .loading-screen div.t { font-size: 32px; color: #9aa0a6; }
+
+/* ------------------------------------------------------------ Arabic: right-to-left text in the same layout */
+.lang-ar .l, .lang-ar .n, .lang-ar .p, .lang-ar .t, .lang-ar .s, .lang-ar .name, .lang-ar .ellipsis,
+.lang-ar h1, .lang-ar .g-title, .lang-ar .g-desc, .lang-ar .g-meta, .lang-ar .g-epgstate, .lang-ar .sub, .lang-ar .err, .lang-ar .mhelp,
+.lang-ar .frow label, .lang-ar .dlg h2, .lang-ar .dlg p, .lang-ar .crumb, .lang-ar .hdr, .lang-ar .panel h2, .lang-ar .b-ch, .lang-ar .b-time,
+.lang-ar .b-next, .lang-ar .b-desc, .lang-ar .count { unicode-bidi: plaintext; text-align: left; }
+.lang-ar .hints span { display: inline-block; unicode-bidi: isolate; }
+.lang-ar .v { direction: ltr; }
+.lang-ar .v .vt { unicode-bidi: isolate; }
+.lang-ar .qrbox h3, .lang-ar .qrbox p, .lang-ar #toast, .lang-ar .loading-screen .t, .lang-ar #vstatus .msg { unicode-bidi: plaintext; text-align: center; }
+.lang-ar body, .lang-ar { font-family: "SamsungOneUIArabic", "SamsungOneArabic", "SamsungOneUI", "SamsungOne", "Samsung Sans", Roboto, "Segoe UI", Tahoma, Arial, sans-serif; }

@@ -1,4 +1,5 @@
-// Nätverk: hittar Luma-tjänsten (proxy) och hämtar data via den eller direkt.
+// Network: finds the Luma service (proxy) and loads data through it or directly.
+import { t } from './i18n';
 import { sleep } from './util';
 
 export const SERVICE = 'http://127.0.0.1:18765';
@@ -12,7 +13,7 @@ export const net = {
 function timeoutFetch(url, opts, ms) {
   return new Promise(function (resolve, reject) {
     let done = false;
-    const t = setTimeout(function () { if (!done) { done = true; reject(new Error('Tidsgräns nåddes')); } }, ms);
+    const t = setTimeout(function () { if (!done) { done = true; reject(new Error(t('Timed out'))); } }, ms);
     fetch(url, opts).then(function (r) {
       if (done) return;
       done = true;
@@ -27,7 +28,7 @@ function timeoutFetch(url, opts, ms) {
   });
 }
 
-// Tjänsten startas av TizenBrew när appen öppnas, så den kan behöva några sekunder.
+// TizenBrew starts the service when the app opens, so it may need a few seconds.
 export async function detectService(maxWaitMs) {
   const until = Date.now() + (maxWaitMs || 0);
   for (;;) {
@@ -39,7 +40,7 @@ export async function detectService(maxWaitMs) {
         net.info = j;
         return true;
       }
-    } catch (e) { /* inte igång än */ }
+    } catch (e) { /* not running yet */ }
     if (Date.now() >= until) break;
     await sleep(700);
   }
@@ -62,12 +63,12 @@ export async function fetchText(url, opts) {
   try {
     r = await timeoutFetch(target, {}, opts.timeout || 60000);
   } catch (e) {
-    if (!net.service) throw new Error('Kunde inte nå servern (CORS eller nätverksfel). Tjänsten är inte igång.');
+    if (!net.service) throw new Error(t('Could not reach the server (CORS or network error). The service is not running.'));
     throw e;
   }
   if (!r.ok) {
     let msg = 'HTTP ' + r.status;
-    try { const j = await r.json(); if (j && j.error) msg = j.error; } catch (e) { /* ignorera */ }
+    try { const j = await r.json(); if (j && j.error) msg = j.error; } catch (e) { /* ignore */ }
     throw new Error(msg);
   }
   return r.text();
@@ -78,7 +79,7 @@ export async function fetchJson(url, opts) {
   try {
     return JSON.parse(t);
   } catch (e) {
-    throw new Error('Servern svarade inte med giltig JSON');
+    throw new Error(t('The server did not respond with valid JSON'));
   }
 }
 

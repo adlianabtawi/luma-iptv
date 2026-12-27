@@ -1,4 +1,5 @@
-// Spelare: försöker TV:ns inbyggda uppspelning först och faller tillbaka på hls.js/mpegts.js.
+// Player: tries the TV's built-in playback first and falls back to hls.js/mpegts.js.
+import { t } from './i18n';
 import { proxied, net } from './net';
 import { loadScript } from './util';
 import { settings } from './storage';
@@ -36,7 +37,7 @@ export class Player {
     video.addEventListener('playing', function () { self._playing(); });
     video.addEventListener('timeupdate', function () { if (self.state !== 'playing' && video.currentTime > 0 && !video.paused) self._playing(); });
     video.addEventListener('waiting', function () { if (self.state === 'playing') self._armStall(); });
-    video.addEventListener('error', function () { self._fail('Videoelementet rapporterade fel ' + (video.error ? video.error.code : '')); });
+    video.addEventListener('error', function () { self._fail(t('The video element reported error {code}', { code: video.error ? video.error.code : '' })); });
   }
 
   on(fn) { this.listeners.push(fn); }
@@ -75,7 +76,7 @@ export class Player {
     const token = ++this.token;
     const engine = this.engines[this.engineIdx];
     this.state = 'loading';
-    this.message = this.engineIdx > 0 ? 'Försöker igen…' : 'Ansluter…';
+    this.message = this.engineIdx > 0 ? t('Retrying…') : t('Connecting…');
     this._emit();
     this._armStall();
     const self = this;
@@ -85,16 +86,16 @@ export class Player {
 
     if (engine === 'native') {
       video.src = url;
-      try { video.load(); } catch (e) { /* ignorera */ }
+      try { video.load(); } catch (e) { /* ignore */ }
       const p = video.play();
-      if (p && p.catch) p.catch(function () { /* hanteras av error-händelsen */ });
+      if (p && p.catch) p.catch(function () { /* handled by the error event */ });
       return;
     }
     if (engine === 'hlsjs') {
       needHls().then(function () {
         if (token !== self.token) return;
         const Hls = window.Hls;
-        if (!Hls || !Hls.isSupported()) return self._next('hls.js stöds inte här');
+        if (!Hls || !Hls.isSupported()) return self._next(t('{lib} is not supported here', { lib: 'hls.js' }));
         const hls = new Hls({
           enableWorker: false,
           lowLatencyMode: false,
@@ -129,7 +130,7 @@ export class Player {
       needMpegts().then(function () {
         if (token !== self.token) return;
         const m = window.mpegts;
-        if (!m || !m.isSupported()) return self._next('mpegts.js stöds inte här');
+        if (!m || !m.isSupported()) return self._next(t('{lib} is not supported here', { lib: 'mpegts.js' }));
         const pl = m.createPlayer({ type: 'mpegts', isLive: true, url: proxied(url, ua) }, {
           enableWorker: false,
           lazyLoad: false,
@@ -137,7 +138,7 @@ export class Player {
           liveBufferLatencyMaxLatency: 6,
           liveBufferLatencyMinRemain: 1.5
         });
-        self.lib = { destroy: function () { try { pl.pause(); pl.unload(); pl.detachMediaElement(); pl.destroy(); } catch (e) { /* ignorera */ } } };
+        self.lib = { destroy: function () { try { pl.pause(); pl.unload(); pl.detachMediaElement(); pl.destroy(); } catch (e) { /* ignore */ } } };
         pl.on(m.Events.ERROR, function (type, detail) {
           if (token !== self.token) return;
           self._fail('mpegts.js: ' + type + ' ' + detail);
@@ -156,7 +157,7 @@ export class Player {
     const token = this.token;
     this.stallTimer = setTimeout(function () {
       if (token !== self.token) return;
-      if (self.state === 'loading') self._fail('Ingen bild efter ' + STALL_MS / 1000 + ' s');
+      if (self.state === 'loading') self._fail(t('No picture after {s} s', { s: STALL_MS / 1000 }));
       else if (self.state === 'playing') self._reconnect();
     }, STALL_MS);
   }
@@ -173,7 +174,7 @@ export class Player {
   }
 
   _reconnect() {
-    // Strömmen frös: ladda om med samma motor
+    // The stream froze: reload with the same engine
     this._teardown();
     this._start();
   }
@@ -198,14 +199,14 @@ export class Player {
     }
     clearTimeout(this.stallTimer);
     this.state = 'error';
-    this.message = 'Kanalen kunde inte spelas. ' + (msg || '');
+    this.message = t('The channel could not be played.') + ' ' + (msg || '');
     this._emit();
   }
 
   _teardown() {
     this.token++;
     if (this.lib) {
-      try { this.lib.destroy(); } catch (e) { /* ignorera */ }
+      try { this.lib.destroy(); } catch (e) { /* ignore */ }
       this.lib = null;
     }
     const v = this.video;
@@ -213,7 +214,7 @@ export class Player {
       v.pause();
       v.removeAttribute('src');
       v.load();
-    } catch (e) { /* ignorera */ }
+    } catch (e) { /* ignore */ }
   }
 
   stop(silent) {

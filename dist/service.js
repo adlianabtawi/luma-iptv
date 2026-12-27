@@ -291,7 +291,7 @@ var zlib = require("zlib");
 var os = require("os");
 var qs = require("querystring");
 var StringDecoder = require("string_decoder").StringDecoder;
-var VERSION = "0.1.3";
+var VERSION = "0.2.0";
 var LOCAL_PORT = 18765;
 var LAN_PORT = 18766;
 var DEFAULT_UA = "VLC/3.0.20 LibVLC/3.0.20";
@@ -318,7 +318,7 @@ function fetchUpstream(target, options, cb) {
     } catch (e) {
       return finish(e);
     }
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return finish(new Error("Ogiltig URL: " + u));
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return finish(new Error("Invalid URL: " + u));
     var mod = parsed.protocol === "https:" ? https : http;
     var headers = {
       "User-Agent": options.ua || DEFAULT_UA,
@@ -353,7 +353,7 @@ function fetchUpstream(target, options, cb) {
     currentReq = req;
     req.on("error", function (err) {
       if (!insecure && parsed.protocol === "https:" && err && TLS_RETRY_CODES.indexOf(err.code) >= 0) {
-        log("TLS-fel (" + err.code + "), f\xF6rs\xF6ker igen utan certifikatkontroll:", parsed.hostname);
+        log("TLS error (" + err.code + "), retrying without certificate check:", parsed.hostname);
         insecure = true;
         go(u);
         return;
@@ -362,7 +362,7 @@ function fetchUpstream(target, options, cb) {
     });
     req.setTimeout(options.timeout || 3e4, function () {
       req.abort();
-      finish(new Error("Tidsgr\xE4ns n\xE5ddes"));
+      finish(new Error("Timed out"));
     });
     req.end();
   }
@@ -418,7 +418,7 @@ function streamText(target, ua, onChunk, onEnd) {
           });
         } else if (chunk.length >= 6 && chunk[0] === 253 && chunk[1] === 55) {
           res.destroy();
-          return end(new Error("XZ-komprimerad EPG st\xF6ds inte, anv\xE4nd .xml eller .xml.gz"));
+          return end(new Error("XZ-compressed EPG is not supported, use .xml or .xml.gz"));
         }
       }
       if (gunzip) gunzip.write(chunk);else onChunk(decoder.write(chunk), bytes);
@@ -471,7 +471,7 @@ function loadEpg(body) {
   epg.bytes = 0;
   if (!urls.length) {
     epg.state = "error";
-    epg.error = "Ingen EPG-k\xE4lla";
+    epg.error = "No EPG source";
     return epgStatus();
   }
   var errors = [];
@@ -483,13 +483,13 @@ function loadEpg(body) {
       epg.store = store;
       epg.updated = Date.now();
       epg.state = store.programmeCount > 0 ? "ready" : "error";
-      epg.error = store.programmeCount > 0 ? "" : errors.join("; ") || "Inga program hittades f\xF6r kanalerna";
-      log("EPG klar:", store.programmeCount, "program");
+      epg.error = store.programmeCount > 0 ? "" : errors.join("; ") || "No programmes found for the channels";
+      log("EPG ready:", store.programmeCount, "programmes");
       return;
     }
     var url = urls[i++];
     var parser = store.createParser(keys, from, to);
-    log("H\xE4mtar EPG:", url);
+    log("Loading EPG:", url);
     streamText(url, body.ua, function (text, bytes) {
       if (loadId !== epg.loadId) return;
       epg.bytes = bytes;
@@ -538,7 +538,7 @@ function readBody(req, limit, cb) {
     size += c.length;
     if (size > limit) {
       failed = true;
-      cb(new Error("F\xF6r stor f\xF6rfr\xE5gan"));
+      cb(new Error("Request too large"));
       return;
     }
     chunks.push(c);
@@ -614,7 +614,7 @@ function handleLocal(req, res) {
   if (path === "/proxy") {
     var target = u.query.url;
     if (!target) return sendJson(res, 400, {
-      error: "url saknas"
+      error: "url is missing"
     });
     var upstream = fetchUpstream(target, {
       ua: u.query.ua,
@@ -660,7 +660,7 @@ function handleLocal(req, res) {
         body = JSON.parse(text);
       } catch (e) {
         return sendJson(res, 400, {
-          error: "Ogiltig JSON"
+          error: "Invalid JSON"
         });
       }
       sendJson(res, 200, loadEpg(body));
@@ -676,7 +676,7 @@ function handleLocal(req, res) {
         body = JSON.parse(text);
       } catch (e) {
         return sendJson(res, 400, {
-          error: "Ogiltig JSON"
+          error: "Invalid JSON"
         });
       }
       if (epg.state !== "ready" && epg.state !== "loading") return sendJson(res, 200, {
@@ -698,7 +698,7 @@ function handleLocal(req, res) {
     });
   }
   sendJson(res, 404, {
-    error: "Finns inte"
+    error: "Not found"
   });
 }
 function esc(s) {
@@ -712,8 +712,63 @@ function esc(s) {
   });
 }
 var FORM_CSS = "body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1216;color:#e8eaed;margin:0;padding:24px;max-width:560px}h1{font-size:22px;margin:0 0 4px}p{color:#9aa0a6;line-height:1.5}label{display:block;margin:16px 0 6px;font-size:14px;color:#bdc1c6}input{width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #3c4043;background:#1b1f24;color:#e8eaed;font-size:16px}.tabs{display:flex;margin:20px 0 4px}.tabs label{flex:1;margin:0;text-align:center;padding:12px;border:1px solid #3c4043;cursor:pointer;color:#e8eaed}.tabs label:first-child{border-radius:8px 0 0 8px}.tabs label:last-child{border-radius:0 8px 8px 0}input[type=radio]{display:none}#t-m3u:checked~.tabs label[for=t-m3u],#t-x:checked~.tabs label[for=t-x]{background:#1e88e5;border-color:#1e88e5}.x{display:none}#t-x:checked~.x{display:block}#t-x:checked~.m{display:none}button{margin-top:24px;width:100%;padding:14px;border:0;border-radius:8px;background:#1e88e5;color:#fff;font-size:17px;font-weight:600}";
-function formPage(msg) {
-  return '<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luma IPTV</title><style>' + FORM_CSS + "</style></head><body><h1>Luma IPTV</h1><p>L\xE4gg till en spellista p\xE5 TV:n. Uppgifterna skickas bara till TV:n i ditt hemn\xE4tverk.</p>" + (msg ? '<p style="color:#81c995">' + esc(msg) + "</p>" : "") + '<form method="post" action="/submit"><input type="radio" name="type" value="m3u" id="t-m3u" checked><input type="radio" name="type" value="xtream" id="t-x"><div class="tabs"><label for="t-m3u">M3U-l\xE4nk</label><label for="t-x">Xtream Codes</label></div><label>Namn</label><input name="name" placeholder="Min spellista"><div class="m"><label>M3U-adress</label><input name="url" type="url" placeholder="http://\u2026/playlist.m3u"></div><div class="x"><label>Server</label><input name="server" type="url" placeholder="http://server:8080"><label>Anv\xE4ndarnamn</label><input name="user" autocapitalize="off" autocomplete="off"><label>L\xF6senord</label><input name="pass" autocapitalize="off" autocomplete="off"></div><label>EPG-adress (valfritt)</label><input name="epg" type="url" placeholder="http://\u2026/epg.xml.gz"><button type="submit">Skicka till TV:n</button></form></body></html>';
+var FORM_TEXT = {
+  en: {
+    intro: "Add a playlist to the TV. The details are only sent to the TV on your home network.",
+    m3u: "M3U link",
+    name: "Name",
+    namePh: "My playlist",
+    url: "M3U URL",
+    server: "Server",
+    user: "Username",
+    pass: "Password",
+    epg: "EPG URL (optional)",
+    send: "Send to the TV",
+    bad: "Check the address \u2013 it must start with http:// or https://",
+    sent: "Sent! Look at the TV."
+  },
+  sv: {
+    intro: "L\xE4gg till en spellista p\xE5 TV:n. Uppgifterna skickas bara till TV:n i ditt hemn\xE4tverk.",
+    m3u: "M3U-l\xE4nk",
+    name: "Namn",
+    namePh: "Min spellista",
+    url: "M3U-adress",
+    server: "Server",
+    user: "Anv\xE4ndarnamn",
+    pass: "L\xF6senord",
+    epg: "EPG-adress (valfritt)",
+    send: "Skicka till TV:n",
+    bad: "Kontrollera adressen \u2013 den m\xE5ste b\xF6rja med http:// eller https://",
+    sent: "Skickat! Titta p\xE5 TV:n."
+  },
+  ar: {
+    intro: "\u0623\u0636\u0641 \u0642\u0627\u0626\u0645\u0629 \u062A\u0634\u063A\u064A\u0644 \u0625\u0644\u0649 \u0627\u0644\u062A\u0644\u0641\u0627\u0632. \u062A\u064F\u0631\u0633\u0644 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0625\u0644\u0649 \u0627\u0644\u062A\u0644\u0641\u0627\u0632 \u0641\u0642\u0637 \u0639\u0628\u0631 \u0634\u0628\u0643\u062A\u0643 \u0627\u0644\u0645\u0646\u0632\u0644\u064A\u0629.",
+    m3u: "\u0631\u0627\u0628\u0637 M3U",
+    name: "\u0627\u0644\u0627\u0633\u0645",
+    namePh: "\u0642\u0627\u0626\u0645\u062A\u064A",
+    url: "\u0631\u0627\u0628\u0637 M3U",
+    server: "\u0627\u0644\u062E\u0627\u062F\u0645",
+    user: "\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645",
+    pass: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631",
+    epg: "\u0631\u0627\u0628\u0637 EPG (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)",
+    send: "\u0625\u0631\u0633\u0627\u0644 \u0625\u0644\u0649 \u0627\u0644\u062A\u0644\u0641\u0627\u0632",
+    bad: "\u062A\u062D\u0642\u0651\u0642 \u0645\u0646 \u0627\u0644\u0639\u0646\u0648\u0627\u0646\u060C \u064A\u062C\u0628 \u0623\u0646 \u064A\u0628\u062F\u0623 \u0628\u0640 http:// \u0623\u0648 https://",
+    sent: "\u062A\u0645 \u0627\u0644\u0625\u0631\u0633\u0627\u0644! \u0627\u0646\u0638\u0631 \u0625\u0644\u0649 \u0627\u0644\u062A\u0644\u0641\u0627\u0632."
+  }
+};
+function formLang(req) {
+  var al = String(req.headers["accept-language"] || "").toLowerCase();
+  var parts = al.split(",");
+  for (var i = 0; i < parts.length; i++) {
+    var code = parts[i].trim().slice(0, 2);
+    if (FORM_TEXT[code]) return code;
+  }
+  return "en";
+}
+function formPage(lang, msgKey) {
+  var T = FORM_TEXT[lang] || FORM_TEXT.en;
+  var rtl = lang === "ar";
+  return '<!doctype html><html lang="' + lang + '"' + (rtl ? ' dir="rtl"' : "") + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luma IPTV</title><style>' + FORM_CSS + "</style></head><body><h1>Luma IPTV</h1><p>" + esc(T.intro) + "</p>" + (msgKey ? '<p style="color:' + (msgKey === "sent" ? "#81c995" : "#f28b82") + '">' + esc(T[msgKey]) + "</p>" : "") + '<form method="post" action="/submit"><input type="radio" name="type" value="m3u" id="t-m3u" checked><input type="radio" name="type" value="xtream" id="t-x"><div class="tabs"><label for="t-m3u">' + esc(T.m3u) + '</label><label for="t-x">Xtream Codes</label></div><label>' + esc(T.name) + '</label><input name="name" placeholder="' + esc(T.namePh) + '"><div class="m"><label>' + esc(T.url) + '</label><input name="url" type="url" dir="ltr" placeholder="http://\u2026/playlist.m3u"></div><div class="x"><label>' + esc(T.server) + '</label><input name="server" type="url" dir="ltr" placeholder="http://server:8080"><label>' + esc(T.user) + '</label><input name="user" dir="ltr" autocapitalize="off" autocomplete="off"><label>' + esc(T.pass) + '</label><input name="pass" dir="ltr" autocapitalize="off" autocomplete="off"></div><label>' + esc(T.epg) + '</label><input name="epg" type="url" dir="ltr" placeholder="http://\u2026/epg.xml.gz"><button type="submit">' + esc(T.send) + "</button></form></body></html>";
 }
 function handleLan(req, res) {
   var u = urlLib.parse(req.url, true);
@@ -734,38 +789,40 @@ function handleLan(req, res) {
         pass: String(f.pass || "").trim(),
         epg: String(f.epg || "").trim()
       };
-      var valid = item.type === "m3u" ? /^https?:\/\//i.test(item.url) : /^https?:\/\//i.test(item.server) && item.user;
+      if (item.type === "xtream" && item.server && !/^https?:\/\//i.test(item.server)) item.server = "http://" + item.server;
+      var valid = item.type === "m3u" ? /^https?:\/\//i.test(item.url) : !!item.server && !!item.user;
+      var lang = formLang(req);
       res.writeHead(200, {
         "Content-Type": "text/html; charset=utf-8"
       });
-      if (!valid) return res.end(formPage("Kontrollera adressen \u2013 den m\xE5ste b\xF6rja med http:// eller https://"));
+      if (!valid) return res.end(formPage(lang, "bad"));
       inbox.push(item);
       if (inbox.length > 20) inbox.shift();
-      res.end(formPage("Skickat! Titta p\xE5 TV:n."));
+      res.end(formPage(lang, "sent"));
     });
   }
   res.writeHead(200, {
     "Content-Type": "text/html; charset=utf-8"
   });
-  res.end(formPage(""));
+  res.end(formPage(formLang(req), ""));
 }
 var lanServerOk = false;
 function start() {
   var local = http.createServer(handleLocal);
   local.on("error", function (e) {
-    log("Lokal server kunde inte starta:", e.code || e);
+    log("Local server could not start:", e.code || e);
   });
   local.listen(LOCAL_PORT, "127.0.0.1", function () {
-    log("Proxy lyssnar p\xE5", LOCAL_PORT);
+    log("Proxy listening on", LOCAL_PORT);
   });
   var lan = http.createServer(handleLan);
   lan.on("error", function (e) {
     lanServerOk = false;
-    log("LAN-server kunde inte starta:", e.code || e);
+    log("LAN server could not start:", e.code || e);
   });
   lan.listen(LAN_PORT, "0.0.0.0", function () {
     lanServerOk = true;
-    log("LAN-sida p\xE5 port", LAN_PORT);
+    log("Phone page on port", LAN_PORT);
   });
 }
 start();

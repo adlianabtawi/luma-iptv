@@ -1,4 +1,4 @@
-// Bygger appen (ES5 för gamla Tizen-webbläsare) och tjänsten (för Node 4 på Tizen 3).
+// Builds the app (ES5 for old Tizen browsers) and the service (for Node 4 on Tizen 3).
 import { build } from 'esbuild';
 import { transformAsync } from '@babel/core';
 import fs from 'fs';

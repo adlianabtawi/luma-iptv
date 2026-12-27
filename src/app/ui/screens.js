@@ -1,13 +1,14 @@
-// Menyer, formulär, sök och välkomstskärm.
+// Menus, forms, search and the welcome screen.
+import { t, LANGUAGES, getLang, setLang } from '../i18n';
 import { el, clear, logoImg, hhmm, fullDate, uid, toast } from '../util';
 import { VList, push, pop, top, dialog, menuDialog } from './core';
-import { app, search, playChannel, loadActive, channelsIn, clearRecent, recentOn, setRecentEnabled, onChange, allGroups, renameGroup, moveGroup, resetGroupOrder, setGroupHidden, setChannelHidden, isHiddenChannel } from '../state';
+import { app, search, playChannel, loadActive, channelsIn, displayGroup, clearRecent, recentOn, setRecentEnabled, onChange, allGroups, renameGroup, moveGroup, resetGroupOrder, setGroupHidden, setChannelHidden, isHiddenChannel } from '../state';
 import { settings, save, listFor, cacheDel } from '../storage';
 import { epg, loadEpg, nowNext } from '../epg';
 import { net } from '../net';
 import qrcode from 'qrcode-generator';
 
-// ------------------------------------------------------------ Meny (inställningar m.m.)
+// ------------------------------------------------------------ Menu (settings etc.)
 // items(): [{type:'head', label} | {label, value(), arrows, action(dir), help, danger}]
 export function menuScreen(title, itemsFn, crumb) {
   const root = el('div', 'screen');
@@ -25,7 +26,11 @@ export function menuScreen(title, itemsFn, crumb) {
     render: function (it, i, f) {
       const n = el('div', 'mitem' + (it.type === 'head' ? ' head' : '') + (f ? ' focus' : '') + (it.danger ? ' danger' : ''));
       n.appendChild(el('div', 'l ellipsis', it.label));
-      if (it.value) n.appendChild(el('div', 'v ellipsis' + (it.arrows ? ' arrows' : ''), String(it.value())));
+      if (it.value) {
+        const v = el('div', 'v ellipsis' + (it.arrows ? ' arrows' : ''));
+        v.appendChild(el('span', 'vt', String(it.value())));
+        n.appendChild(v);
+      }
       return n;
     }
   });
@@ -51,7 +56,7 @@ export function menuScreen(title, itemsFn, crumb) {
       return true;
     },
     onShow: function () { scr.alive = true; app.nav.setVideoMode('hidden'); scr.refresh(false); },
-    // uppdatera värden som ändras efter en bekräftelsedialog
+    // refresh values that change after a confirmation dialog
     onUncover: function () { app.nav.setVideoMode('hidden'); scr.refresh(); },
     onHide: function () { scr.alive = false; }
   };
@@ -65,7 +70,7 @@ function cycle(arr, cur, dir) {
   return arr[(i + dir + arr.length) % arr.length];
 }
 
-// ------------------------------------------------------------ Formulär
+// ------------------------------------------------------------ Form
 // fields: [{key, label, type:'text'|'choice', options:[[value,label]], show(values)->bool, placeholder}]
 export function formScreen(title, fields, values, onSave, crumb) {
   const root = el('div', 'screen');
@@ -101,6 +106,7 @@ export function formScreen(title, fields, values, onSave, crumb) {
       } else {
         const inp = document.createElement('input');
         inp.type = 'text';
+        inp.setAttribute('dir', 'auto');
         inp.value = values[f.key] || '';
         inp.placeholder = f.placeholder || '';
         inp.setAttribute('autocomplete', 'off');
@@ -120,8 +126,8 @@ export function formScreen(title, fields, values, onSave, crumb) {
       rows.push(r);
     });
     const btns = el('div');
-    const save = el('div', 'fbtn', 'Spara');
-    const cancel = el('div', 'fbtn', 'Avbryt');
+    const save = el('div', 'fbtn', t('Save'));
+    const cancel = el('div', 'fbtn', t('Cancel'));
     btns.appendChild(save);
     btns.appendChild(cancel);
     body.appendChild(btns);
@@ -139,7 +145,7 @@ export function formScreen(title, fields, values, onSave, crumb) {
       r.className = base + (i === focus ? ' focus' : '') + (r === editing ? ' editing' : '');
     });
     const r = rows[focus];
-    help.textContent = r && r.field ? (r.field.help || (r.field.type === 'text' ? 'Tryck OK för att skriva.' : 'Välj med vänster/höger.')) : '';
+    help.textContent = r && r.field ? (r.field.help || (r.field.type === 'text' ? t('Press OK to type.') : t('Choose with left/right.'))) : '';
   }
 
   function stopEdit() {
@@ -149,7 +155,7 @@ export function formScreen(title, fields, values, onSave, crumb) {
 
   function move(d) {
     let f = focus + d;
-    // Hoppa mellan knapparna med vänster/höger, upp/ner går mellan raderna
+    // Move between the buttons with left/right, up/down moves between rows
     if (d > 0 && rows[focus] && rows[focus].isSave) f = focus + 2;
     if (d < 0 && rows[focus] && rows[focus].isCancel) f = focus - 2;
     focus = Math.max(0, Math.min(rows.length - 1, f));
@@ -159,7 +165,7 @@ export function formScreen(title, fields, values, onSave, crumb) {
   const scr = {
     el: root,
     onKey: function (k) {
-      if (editing) return true; // inmatningsfältet hanterar tangenterna
+      if (editing) return true; // the input field handles the keys
       const r = rows[focus];
       if (k === 'up') move(-1);
       else if (k === 'down') move(1);
@@ -182,7 +188,7 @@ export function formScreen(title, fields, values, onSave, crumb) {
           editing = r;
           draw();
           r.input.focus();
-          try { r.input.setSelectionRange(r.input.value.length, r.input.value.length); } catch (e) { /* ignorera */ }
+          try { r.input.setSelectionRange(r.input.value.length, r.input.value.length); } catch (e) { /* ignore */ }
         }
       } else if (k === 'back') pop(scr);
       return true;
@@ -193,29 +199,29 @@ export function formScreen(title, fields, values, onSave, crumb) {
   return scr;
 }
 
-// ------------------------------------------------------------ Spellistor
+// ------------------------------------------------------------ Playlists
 const PL_FIELDS = [
-  { key: 'type', label: 'Typ', type: 'choice', options: [['m3u', 'M3U-länk'], ['xtream', 'Xtream Codes']] },
-  { key: 'name', label: 'Namn', type: 'text', placeholder: 'Min spellista' },
-  { key: 'url', label: 'M3U-adress', type: 'text', placeholder: 'http://…/playlist.m3u', show: function (v) { return v.type === 'm3u'; } },
+  { key: 'type', label: t('Type'), type: 'choice', options: [['m3u', t('M3U link')], ['xtream', 'Xtream Codes']] },
+  { key: 'name', label: t('Name'), type: 'text', placeholder: t('My playlist') },
+  { key: 'url', label: t('M3U URL'), type: 'text', placeholder: 'http://…/playlist.m3u', show: function (v) { return v.type === 'm3u'; } },
   { key: 'server', label: 'Server', type: 'text', placeholder: 'http://server.com:8080', show: function (v) { return v.type === 'xtream'; } },
-  { key: 'user', label: 'Användarnamn', type: 'text', show: function (v) { return v.type === 'xtream'; } },
-  { key: 'pass', label: 'Lösenord', type: 'text', show: function (v) { return v.type === 'xtream'; } },
-  { key: 'epg', label: 'EPG-adress (valfritt)', type: 'text', placeholder: 'Lämna tomt för att använda spellistans egen', help: 'XMLTV-adress (.xml eller .xml.gz). Flera adresser kan skiljas med kommatecken. Lämna tomt för att använda adressen i spellistan eller Xtream-serverns EPG.' }
+  { key: 'user', label: t('Username'), type: 'text', show: function (v) { return v.type === 'xtream'; } },
+  { key: 'pass', label: t('Password'), type: 'text', show: function (v) { return v.type === 'xtream'; } },
+  { key: 'epg', label: t('EPG URL (optional)'), type: 'text', placeholder: t('Leave empty to use the playlist’s own'), help: t('XMLTV URL (.xml or .xml.gz). Separate several URLs with commas. Leave empty to use the URL in the playlist or the Xtream server’s EPG.') }
 ];
 
 function validate(v) {
   if (v.type === 'm3u') {
-    if (!/^https?:\/\//i.test(v.url || '')) return 'M3U-adressen måste börja med http:// eller https://';
+    if (!/^https?:\/\//i.test(v.url || '')) return t('The M3U URL must start with http:// or https://');
   } else {
-    if (!v.server) return 'Ange serveradressen';
-    if (!v.user) return 'Ange användarnamn';
+    if (!v.server) return t('Enter the server address');
+    if (!v.user) return t('Enter the username');
   }
   return '';
 }
 
 export function addPlaylist(data, activate) {
-  // Samma spellista skickad två gånger? Uppdatera den befintliga i stället för att lägga till en dubblett.
+  // Same playlist sent twice? Update the existing one instead of adding a duplicate.
   for (let i = 0; i < settings.playlists.length; i++) {
     const p = settings.playlists[i];
     const same = data.type === 'xtream'
@@ -234,7 +240,7 @@ export function addPlaylist(data, activate) {
   const def = {
     id: uid(),
     type: data.type === 'xtream' ? 'xtream' : 'm3u',
-    name: data.name || (data.type === 'xtream' ? 'Xtream' : 'Spellista') + ' ' + (settings.playlists.length + 1),
+    name: data.name || (data.type === 'xtream' ? 'Xtream' : t('Playlist')) + ' ' + (settings.playlists.length + 1),
     url: data.url || '',
     server: data.server || '',
     user: data.user || '',
@@ -250,7 +256,7 @@ export function addPlaylist(data, activate) {
 
 export function openPlaylistForm(def, type) {
   const values = def ? JSON.parse(JSON.stringify(def)) : { type: type || 'm3u', name: '', url: '', server: '', user: '', pass: '', epg: '' };
-  push(formScreen(def ? 'Redigera spellista' : 'Lägg till spellista', PL_FIELDS, values, function (v) {
+  push(formScreen(def ? t('Edit playlist') : t('Add playlist'), PL_FIELDS, values, function (v) {
     const err = validate(v);
     if (err) return err;
     if (def) {
@@ -263,17 +269,17 @@ export function openPlaylistForm(def, type) {
       app.nav.reload(true);
     }
     return '';
-  }, 'Inställningar'));
+  }, t('Settings')));
 }
 
 function playlistMenu(def) {
   const active = settings.activeId === def.id;
   menuDialog(def.name, [
-    !active && { label: 'Använd den här spellistan', action: function () { settings.activeId = def.id; save(); app.nav.reload(false); } },
-    { label: 'Uppdatera nu', action: function () { if (!active) { settings.activeId = def.id; save(); } app.nav.reload(true); } },
-    { label: 'Redigera', action: function () { openPlaylistForm(def); } },
-    { label: 'Ta bort', danger: true, action: function () {
-      dialog('Ta bort ' + def.name + '?', 'Favoriter och historik för spellistan tas också bort.', ['Ta bort', 'Avbryt']).then(function (i) {
+    !active && { label: t('Use this playlist'), action: function () { settings.activeId = def.id; save(); app.nav.reload(false); } },
+    { label: t('Refresh now'), action: function () { if (!active) { settings.activeId = def.id; save(); } app.nav.reload(true); } },
+    { label: t('Edit'), action: function () { openPlaylistForm(def); } },
+    { label: t('Delete'), danger: true, action: function () {
+      dialog(t('Delete {name}?', { name: def.name }), t('Favorites and history for this playlist are deleted too.'), [t('Delete'), t('Cancel')]).then(function (i) {
         if (i !== 0) return;
         settings.playlists = settings.playlists.filter(function (p) { return p.id !== def.id; });
         delete settings.favorites[def.id];
@@ -305,16 +311,16 @@ export function qrSvg(text) {
 export function phoneBox() {
   const box = el('div', 'qrbox');
   const url = lanUrl();
-  box.appendChild(el('h3', '', 'Lägg till från mobilen'));
+  box.appendChild(el('h3', '', t('Add from your phone')));
   if (url) {
-    box.appendChild(el('p', '', 'Skanna koden med mobilen (samma wifi som TV:n) och klistra in din spellista där.'));
+    box.appendChild(el('p', '', t('Scan the code with your phone (on the same Wi-Fi as the TV) and paste your playlist there.')));
     const q = el('div', 'qr');
     q.innerHTML = qrSvg(url);
     box.appendChild(q);
     box.appendChild(el('div', 'url', url));
   } else {
     box.className = 'qrbox off';
-    box.appendChild(el('p', '', net.service ? 'Mobilsidan kunde inte startas på TV:n. Använd fjärrkontrollen i stället.' : 'Luma-tjänsten på TV:n är inte igång, så mobilsidan är inte tillgänglig. Starta om appen från TizenBrew.'));
+    box.appendChild(el('p', '', net.service ? t('The phone page could not be started on the TV. Use the remote instead.') : t('The Luma service on the TV is not running, so the phone page is not available. Restart the app from TizenBrew.')));
   }
   return box;
 }
@@ -329,9 +335,9 @@ function phoneDialog() {
   push(scr);
 }
 
-// ------------------------------------------------------------ Inställningar
-const ENGINES = [['auto', 'Automatisk'], ['native', 'TV:ns inbyggda'], ['hlsjs', 'HLS.js'], ['mpegts', 'mpegts.js']];
-const AUTOPLAY = [['preview', 'Förhandsvisning'], ['fullscreen', 'Helskärm'], ['off', 'Ingen']];
+// ------------------------------------------------------------ Settings
+const ENGINES = [['auto', t('Automatic')], ['native', t('TV built-in')], ['hlsjs', 'HLS.js'], ['mpegts', 'mpegts.js']];
+const AUTOPLAY = [['preview', t('Preview')], ['fullscreen', t('Full screen')], ['off', t('None')]];
 function labelOf(arr, v) { for (let i = 0; i < arr.length; i++) if (arr[i][0] === v) return arr[i][1]; return arr[0][1]; }
 
 function textSetting(title, key, help, after) {
@@ -342,18 +348,18 @@ function textSetting(title, key, help, after) {
     save();
     if (after) after();
     return '';
-  }, 'Inställningar'));
+  }, t('Settings')));
 }
 
 function epgStatusText() {
-  if (epg.state === 'loading') return 'Laddar…' + (epg.info && epg.info.bytes ? ' (' + Math.round(epg.info.bytes / 1048576) + ' MB)' : '');
-  if (epg.state === 'ready') return (epg.info && epg.info.programmes ? epg.info.programmes + ' program' : 'Klar');
-  if (epg.state === 'error') return 'Fel: ' + epg.error;
-  if (epg.state === 'none') return 'Ingen källa';
+  if (epg.state === 'loading') return t('Loading…') + (epg.info && epg.info.bytes ? ' (' + Math.round(epg.info.bytes / 1048576) + ' MB)' : '');
+  if (epg.state === 'ready') return (epg.info && epg.info.programmes ? t('{n} programmes', { n: epg.info.programmes }) : t('Ready'));
+  if (epg.state === 'error') return t('Error: {error}', { error: epg.error });
+  if (epg.state === 'none') return t('No source');
   return '–';
 }
 
-// ------------------------------------------------------------ Redigera grupper
+// ------------------------------------------------------------ Redigera groups
 function findGroup(orig) {
   const gs = allGroups();
   for (let i = 0; i < gs.length; i++) if (gs[i].orig === orig) return gs[i];
@@ -364,50 +370,50 @@ export function renameGroupForm(orig) {
   const g = findGroup(orig);
   if (!g) return;
   const values = { name: g.name };
-  push(formScreen('Byt namn på grupp', [{ key: 'name', label: 'Nytt namn', type: 'text', placeholder: orig,
-    help: 'Originalnamn: ' + orig + '. Lämna tomt för att återgå till originalnamnet.' }], values, function (v) {
+  push(formScreen(t('Rename group'), [{ key: 'name', label: t('New name'), type: 'text', placeholder: orig,
+    help: t('Original name: {name}. Leave empty to go back to the original name.', { name: orig }) }], values, function (v) {
     renameGroup(orig, v.name);
-    toast('Gruppen heter nu ' + (v.name || orig));
+    toast(t('The group is now called {name}', { name: v.name || orig }));
     return '';
-  }, 'Redigera grupper'));
+  }, t('Edit groups')));
 }
 
-// Kanaler i en grupp: visa eller ta bort (dölj) var och en
+// Channels in a group: show or remove (hide) each one
 export function channelEditor(orig) {
-  push(menuScreen('Kanaler i ' + ((findGroup(orig) || {}).name || orig), function () {
+  push(menuScreen(t('Channels in {group}', { group: (findGroup(orig) || {}).name || orig }), function () {
     const g = findGroup(orig);
     if (!g) return [];
-    const items = [{ type: 'head', label: g.channels.length + ' av ' + g.all.length + ' kanaler visas' }];
+    const items = [{ type: 'head', label: t('{n} of {total} channels shown', { n: g.channels.length, total: g.all.length }) }];
     g.all.forEach(function (c) {
       items.push({
         label: (settings.showNumbers ? c.num + '   ' : '') + c.name,
-        value: function () { return isHiddenChannel(c) ? 'Borttagen' : 'Visas'; },
-        help: 'OK för att ta bort kanalen från gruppen eller lägga tillbaka den.',
+        value: function () { return isHiddenChannel(c) ? t('Removed') : t('Shown'); },
+        help: t('OK to remove the channel from the group or put it back.'),
         action: function () { setChannelHidden(c, !isHiddenChannel(c)); }
       });
     });
     return items;
-  }, 'Redigera grupper'));
+  }, t('Edit groups')));
 }
 
 export function groupMenu(orig, onMove) {
   const g = findGroup(orig);
   if (!g) return;
   const items = [
-    { label: 'Byt namn', action: function () { renameGroupForm(orig); } },
-    { label: 'Ta bort eller lägg tillbaka kanaler', action: function () { channelEditor(orig); } },
-    onMove && { label: 'Flytta gruppen', action: onMove },
-    { label: g.hidden ? 'Visa gruppen igen' : 'Dölj gruppen', danger: !g.hidden, action: function () { setGroupHidden(orig, !g.hidden); } }
+    { label: t('Rename'), action: function () { renameGroupForm(orig); } },
+    { label: t('Remove or restore channels'), action: function () { channelEditor(orig); } },
+    onMove && { label: t('Move group'), action: onMove },
+    { label: g.hidden ? t('Show group again') : t('Hide group'), danger: !g.hidden, action: function () { setGroupHidden(orig, !g.hidden); } }
   ];
-  if (g.name !== orig) items.splice(1, 0, { label: 'Återställ originalnamnet (' + orig + ')', action: function () { renameGroup(orig, ''); } });
+  if (g.name !== orig) items.splice(1, 0, { label: t('Restore original name ({name})', { name: orig }), action: function () { renameGroup(orig, ''); } });
   return menuDialog(g.name, items.filter(Boolean));
 }
 
-// Lista med alla grupper. OK = meny, i flyttläge flyttar upp/ner gruppen.
+// List of all groups. OK = menu; in move mode up/down moves the group.
 export function openGroupEditor(startOrig, startMoving) {
   const root = el('div', 'screen');
-  root.appendChild(el('div', 'crumb', 'Inställningar'));
-  root.appendChild(el('h1', '', 'Redigera grupper'));
+  root.appendChild(el('div', 'crumb', t('Settings')));
+  root.appendChild(el('h1', '', t('Edit groups')));
   const help = el('div', 'mhelp');
   root.appendChild(help);
   let moving = startMoving ? startOrig : null;
@@ -424,17 +430,17 @@ export function openGroupEditor(startOrig, startMoving) {
       if (it.reset) { n.appendChild(el('div', 'l', it.label)); return n; }
       n.appendChild(el('div', 'l ellipsis', (moving === it.orig ? '⇅  ' : '') + it.g.name + (it.g.name !== it.orig ? '   (' + it.orig + ')' : '')));
       const hiddenCount = it.g.all.length - it.g.channels.length;
-      n.appendChild(el('div', 'v', it.g.hidden ? 'Dold' : it.g.channels.length + ' kanaler' + (hiddenCount ? ' · ' + hiddenCount + ' borttagna' : '')));
+      n.appendChild(el('div', 'v', it.g.hidden ? t('Hidden') : t('{n} channels', { n: it.g.channels.length }) + (hiddenCount ? ' · ' + t('{n} removed', { n: hiddenCount }) : '')));
       return n;
     }
   });
   root.appendChild(list.el);
 
   function items() {
-    const out = [{ type: 'head', label: 'Grupper' }];
+    const out = [{ type: 'head', label: t('Groups') }];
     allGroups().forEach(function (g) { out.push({ orig: g.orig, g: g }); });
-    out.push({ type: 'head', label: 'Övrigt' });
-    out.push({ reset: true, label: 'Återställ ursprunglig ordning' });
+    out.push({ type: 'head', label: t('Other') });
+    out.push({ reset: true, label: t('Restore original order') });
     return out;
   }
 
@@ -444,8 +450,8 @@ export function openGroupEditor(startOrig, startMoving) {
     if (focusOrig) for (let i = 0; i < its.length; i++) if (its[i].orig === focusOrig) f = i;
     list.setItems(its, f);
     help.textContent = moving
-      ? 'Flytta gruppen med upp/ner. Tryck OK eller Tillbaka när du är klar.'
-      : 'OK för att byta namn, ta bort kanaler, flytta eller dölja gruppen. Ordningen och namnen gäller i guiden och kanallistan.';
+      ? t('Move the group with up/down. Press OK or Back when you are done.')
+      : t('OK to rename, remove channels, move or hide the group. The order and names apply to the guide and the channel list.');
   }
 
   const scr = {
@@ -453,7 +459,7 @@ export function openGroupEditor(startOrig, startMoving) {
     onKey: function (k) {
       const cur = list.current();
       if (moving) {
-        if (k === 'up' || k === 'down') { if (moveGroup(moving, k === 'up' ? -1 : 1)) refresh(moving); } else if (k === 'ok' || k === 'back') { const m = moving; moving = null; refresh(m); toast('Ordningen har sparats'); }
+        if (k === 'up' || k === 'down') { if (moveGroup(moving, k === 'up' ? -1 : 1)) refresh(moving); } else if (k === 'ok' || k === 'back') { const m = moving; moving = null; refresh(m); toast(t('The order has been saved')); }
         return true;
       }
       if (k === 'up') list.move(-1);
@@ -462,7 +468,7 @@ export function openGroupEditor(startOrig, startMoving) {
       else if (k === 'chdown') list.move(8);
       else if (k === 'ok' && cur) {
         if (cur.reset) {
-          dialog('Återställ ordningen?', 'Grupperna sorteras som i spellistan. Namn och borttagna kanaler behålls.', ['Återställ', 'Avbryt']).then(function (i) { if (i === 0) { resetGroupOrder(); refresh(); } });
+          dialog(t('Restore the order?'), t('The groups are sorted as in the playlist. Names and removed channels are kept.'), [t('Restore'), t('Cancel')]).then(function (i) { if (i === 0) { resetGroupOrder(); refresh(); } });
         } else if (cur.orig) {
           const orig = cur.orig;
           groupMenu(orig, function () { moving = orig; refresh(orig); });
@@ -477,80 +483,84 @@ export function openGroupEditor(startOrig, startMoving) {
 }
 
 export function openSettings() {
-  push(menuScreen('Inställningar', function () {
-    const items = [{ type: 'head', label: 'Spellistor' }];
+  push(menuScreen(t('Settings'), function () {
+    const items = [{ type: 'head', label: t('Playlists') }];
     settings.playlists.forEach(function (def) {
       const active = settings.activeId === def.id;
       items.push({
         label: (active ? '● ' : '○ ') + def.name,
         value: function () {
           let s = def.type === 'xtream' ? 'Xtream' : 'M3U';
-          if (active && app.model) s += ' · ' + app.model.channels.length + ' kanaler';
+          if (active && app.model) s += ' · ' + t('{n} channels', { n: app.model.channels.length });
           if (def.updatedAt) s += ' · ' + fullDate(def.updatedAt) + ' ' + hhmm(def.updatedAt);
           return s;
         },
-        help: active ? 'Spellistan som används nu. OK för att uppdatera, redigera eller ta bort.' : 'OK för att byta till den här spellistan.',
+        help: active ? t('The playlist in use. OK to refresh, edit or delete.') : t('OK to switch to this playlist.'),
         action: function () { playlistMenu(def); }
       });
     });
-    items.push({ label: '+ Lägg till spellista', action: function () { openPlaylistForm(null); }, help: 'M3U-länk eller Xtream Codes-konto.' });
-    items.push({ label: '+ Lägg till från mobilen', action: phoneDialog, help: 'Visar en QR-kod. Fyll i uppgifterna på mobilen i stället för med fjärrkontrollen.' });
+    items.push({ label: '+ ' + t('Add playlist'), action: function () { openPlaylistForm(null); }, help: t('M3U link or Xtream Codes account.') });
+    items.push({ label: '+ ' + t('Add from your phone'), action: phoneDialog, help: t('Shows a QR code. Fill in the details on your phone instead of with the remote.') });
 
-    items.push({ type: 'head', label: 'Programguide (EPG)' });
-    items.push({ label: 'Status', value: epgStatusText, help: 'OK för att ladda om programguiden nu.', action: function () { if (app.model) { loadEpg(app.model, true); toast('Programguiden laddas om'); } } });
-    items.push({ label: 'Tidsförskjutning', arrows: true, value: function () { return (settings.epgOffset > 0 ? '+' : '') + settings.epgOffset + ' h'; },
-      help: 'Om programtiderna inte stämmer med verkligheten kan du flytta dem här.',
+    items.push({ type: 'head', label: t('TV guide (EPG)') });
+    items.push({ label: t('Status'), value: epgStatusText, help: t('OK to reload the TV guide now.'), action: function () { if (app.model) { loadEpg(app.model, true); toast(t('Reloading the TV guide')); } } });
+    items.push({ label: t('Time shift'), arrows: true, value: function () { return (settings.epgOffset > 0 ? '+' : '') + settings.epgOffset + ' h'; },
+      help: t('If the programme times are wrong, you can shift them here.'),
       action: function (d) { settings.epgOffset = Math.max(-12, Math.min(12, settings.epgOffset + (d || 1))); save(); epg.cache = {}; } });
-    items.push({ label: 'Dagar framåt', arrows: true, value: function () { return settings.epgDays + (settings.epgDays === 1 ? ' dag' : ' dagar'); },
-      help: 'Fler dagar tar mer minne på TV:n. Börja med 2.',
+    items.push({ label: t('Days ahead'), arrows: true, value: function () { return settings.epgDays === 1 ? t('1 day') : t('{n} days', { n: settings.epgDays }); },
+      help: t('More days use more memory on the TV. Start with 2.'),
       action: function (d) { settings.epgDays = Math.max(1, Math.min(7, settings.epgDays + (d || 1))); save(); } });
 
-    items.push({ type: 'head', label: 'Uppspelning' });
-    items.push({ label: 'Spelarmotor', arrows: true, value: function () { return labelOf(ENGINES, settings.engine); },
-      help: 'Automatisk provar TV:ns inbyggda spelare först och byter till HLS.js eller mpegts.js om kanalen inte startar.',
+    items.push({ type: 'head', label: t('Playback') });
+    items.push({ label: t('Player engine'), arrows: true, value: function () { return labelOf(ENGINES, settings.engine); },
+      help: t('Automatic tries the TV’s built-in player first and switches to HLS.js or mpegts.js if the channel does not start.'),
       action: function (d) { settings.engine = cycle(ENGINES.map(function (e) { return e[0]; }), settings.engine, d || 1); save(); } });
-    items.push({ label: 'Xtream-format', arrows: true, value: function () { return settings.xtreamFormat === 'ts' ? 'MPEG-TS (.ts)' : 'HLS (.m3u8)'; },
-      help: 'HLS fungerar bäst med TV:ns inbyggda spelare. Prova MPEG-TS om din leverantör inte stöder HLS.',
+    items.push({ label: t('Xtream format'), arrows: true, value: function () { return settings.xtreamFormat === 'ts' ? 'MPEG-TS (.ts)' : 'HLS (.m3u8)'; },
+      help: t('HLS works best with the TV’s built-in player. Try MPEG-TS if your provider does not support HLS.'),
       action: function () { settings.xtreamFormat = settings.xtreamFormat === 'ts' ? 'm3u8' : 'ts'; save(); } });
-    items.push({ label: 'Vid start', arrows: true, value: function () { return labelOf(AUTOPLAY, settings.autoplay); },
-      help: 'Vad som händer med senast sedda kanal när appen startar.',
+    items.push({ label: t('On start'), arrows: true, value: function () { return labelOf(AUTOPLAY, settings.autoplay); },
+      help: t('What happens with the last watched channel when the app starts.'),
       action: function (d) { settings.autoplay = cycle(AUTOPLAY.map(function (e) { return e[0]; }), settings.autoplay, d || 1); save(); } });
-    items.push({ label: 'User-Agent', value: function () { return settings.ua || 'Standard'; },
-      help: 'Vissa leverantörer kräver en viss User-Agent. Används när strömmar och spellistor hämtas via tjänsten.',
-      action: function () { textSetting('User-Agent', 'ua', 'Lämna tomt för standard.', function () { net.ua = settings.ua; }); } });
+    items.push({ label: 'User-Agent', value: function () { return settings.ua || t('Default'); },
+      help: t('Some providers require a specific User-Agent. Used when streams and playlists are loaded through the service.'),
+      action: function () { textSetting('User-Agent', 'ua', t('Leave empty for the default.'), function () { net.ua = settings.ua; }); } });
 
-    items.push({ type: 'head', label: 'Utseende' });
-    items.push({ label: 'Visa kanalnummer', arrows: true, value: function () { return settings.showNumbers ? 'På' : 'Av'; }, action: function () { settings.showNumbers = !settings.showNumbers; save(); } });
-    items.push({ label: 'Senast sedda', arrows: true, value: function () { return recentOn() ? 'På' : 'Av'; },
-      help: 'Av: appen sparar inte vilka kanaler du tittar på, listan töms och gruppen Senast sedda visas inte.',
+    items.push({ type: 'head', label: t('Appearance') });
+    items.push({ label: t('Language'), arrows: true, value: function () { return labelOf(LANGUAGES, getLang()); },
+      help: t('The language of the app. The app restarts when you change it.'),
+      action: function (d) { settings.lang = cycle(LANGUAGES.map(function (l) { return l[0]; }), getLang(), d || 1); save(); location.reload(); } });
+    items.push({ label: t('Show channel numbers'), arrows: true, value: function () { return settings.showNumbers ? t('On') : t('Off'); }, action: function () { settings.showNumbers = !settings.showNumbers; save(); } });
+    items.push({ label: t('Recently watched'), arrows: true, value: function () { return recentOn() ? t('On') : t('Off'); },
+      help: t('Off: the app does not save which channels you watch, the list is cleared and the Recently watched group is not shown.'),
       action: function () {
         if (recentOn()) {
-          dialog('Stäng av Senast sedda?', 'Listan töms och inga kanaler sparas förrän du sätter på det igen.', ['Stäng av', 'Avbryt']).then(function (i) { if (i === 0) setRecentEnabled(false); });
+          dialog(t('Turn off Recently watched?'), t('The list is cleared and no channels are saved until you turn it on again.'), [t('Turn off'), t('Cancel')]).then(function (i) { if (i === 0) setRecentEnabled(false); });
         } else setRecentEnabled(true);
       } });
-    if (app.model && recentOn()) items.push({ label: 'Rensa senast sedda', value: function () { return listFor(settings.recent, app.def.id).length + ' kanaler'; },
-      help: 'Tömmer listan Senast sedda för den här spellistan. Favoriterna påverkas inte.',
-      action: function () { dialog('Rensa senast sedda?', 'Favoriterna påverkas inte.', ['Rensa', 'Avbryt']).then(function (i) { if (i === 0) clearRecent(); }); } });
-    if (app.model) items.push({ label: 'Redigera grupper', value: function () { return allGroups().length + ' grupper'; }, action: function () { openGroupEditor(); },
-      help: 'Byt namn på grupper, ändra ordningen, dölj grupper och ta bort kanaler från en grupp.' });
+    if (app.model && recentOn()) items.push({ label: t('Clear recently watched'), value: function () { return t('{n} channels', { n: listFor(settings.recent, app.def.id).length }); },
+      help: t('Empties the Recently watched list for this playlist. Favorites are not affected.'),
+      action: function () { dialog(t('Clear recently watched?'), t('Favorites are not affected.'), [t('Clear'), t('Cancel')]).then(function (i) { if (i === 0) clearRecent(); }); } });
+    if (app.model) items.push({ label: t('Edit groups'), value: function () { return t('{n} groups', { n: allGroups().length }); }, action: function () { openGroupEditor(); },
+      help: t('Rename groups, change their order, hide groups and remove channels from a group.') });
 
-    items.push({ type: 'head', label: 'Om' });
-    items.push({ label: 'Luma IPTV', value: function () { return 'version __VERSION__'; }, help: 'Gratis IPTV-spelare för TizenBrew. Appen innehåller inga kanaler – du använder din egen spellista.' });
-    items.push({ label: 'Tjänst på TV:n', value: function () { return net.service ? 'Igång (v' + (net.info && net.info.version) + ')' : 'Inte igång'; },
-      help: 'Tjänsten hämtar spellistor och EPG åt appen och gör mobilsidan möjlig. Om den inte är igång: starta om appen från TizenBrew.' });
-    if (lanUrl()) items.push({ label: 'Mobilsida', value: function () { return lanUrl(); } });
+    items.push({ type: 'head', label: t('About') });
+    items.push({ label: 'Luma IPTV', value: function () { return 'version __VERSION__'; }, help: t('Free IPTV player for TizenBrew. The app contains no channels – you use your own playlist.') });
+    items.push({ label: t('Service on the TV'), value: function () { return net.service ? t('Running (v{v})', { v: net.info && net.info.version }) : t('Not running'); },
+      help: t('The service loads playlists and EPG for the app and makes the phone page possible. If it is not running: restart the app from TizenBrew.') });
+    if (lanUrl()) items.push({ label: t('Phone page'), value: function () { return lanUrl(); } });
     return items;
   }));
 }
 
-// ------------------------------------------------------------ Sök
+// ------------------------------------------------------------ Search
 export function openSearch() {
   const root = el('div', 'screen search');
-  root.appendChild(el('h1', '', 'Sök kanal'));
+  root.appendChild(el('h1', '', t('Search channel')));
   const sbox = el('div', 'sbox focus');
   const input = document.createElement('input');
   input.type = 'text';
-  input.placeholder = 'Skriv kanalnamn…';
+  input.setAttribute('dir', 'auto');
+  input.placeholder = t('Type a channel name…');
   input.setAttribute('autocomplete', 'off');
   sbox.appendChild(input);
   root.appendChild(sbox);
@@ -569,7 +579,7 @@ export function openSearch() {
       const txt = el('div', 'txt');
       txt.appendChild(el('div', 'n ellipsis', c.name));
       const nn = nowNext(c);
-      txt.appendChild(el('div', 'p ellipsis', (nn.now ? hhmm(nn.now[0]) + '  ' + nn.now[2] + '   ·   ' : '') + c.group));
+      txt.appendChild(el('div', 'p ellipsis', (nn.now ? hhmm(nn.now[0]) + '  ' + nn.now[2] + '   ·   ' : '') + displayGroup(c.group)));
       n.appendChild(txt);
       return n;
     }
@@ -581,7 +591,7 @@ export function openSearch() {
   function update() {
     const res = search(input.value);
     list.setItems(res, 0);
-    count.textContent = input.value ? res.length + (res.length >= 200 ? '+' : '') + ' träffar' : '';
+    count.textContent = input.value ? t('{n} results', { n: res.length + (res.length >= 200 ? '+' : '') }) : '';
   }
   input.addEventListener('input', update);
   input.addEventListener('keydown', function (e) {
@@ -639,13 +649,13 @@ export function openSearch() {
   push(scr);
 }
 
-// ------------------------------------------------------------ Välkomstskärm
+// ------------------------------------------------------------ Welcome screen
 export function welcomeScreen() {
   const root = el('div', 'screen welcome');
   const brand = el('div', 'brand');
   brand.innerHTML = 'Luma <span>IPTV</span>';
   root.appendChild(brand);
-  root.appendChild(el('div', 'sub', 'Gratis IPTV-spelare för din Samsung-TV. Lägg till din egen spellista för att komma igång – appen innehåller inga kanaler.'));
+  root.appendChild(el('div', 'sub', t('Free IPTV player for your Samsung TV. Add your own playlist to get started – the app contains no channels.')));
   const err = el('div', 'err');
   root.appendChild(err);
   let boxEl = phoneBox();
@@ -671,15 +681,15 @@ export function welcomeScreen() {
       const items = [];
       const def = app.def;
       if (app.loadError && def) {
-        err.textContent = 'Spellistan ”' + def.name + '” kunde inte laddas: ' + app.loadError;
-        items.push({ label: 'Försök igen', action: function () { app.nav.reload(true); } });
-        items.push({ label: 'Redigera spellistan', action: function () { openPlaylistForm(def); } });
+        err.textContent = t('The playlist “{name}” could not be loaded: {error}', { name: def.name, error: app.loadError });
+        items.push({ label: t('Try again'), action: function () { app.nav.reload(true); } });
+        items.push({ label: t('Edit the playlist'), action: function () { openPlaylistForm(def); } });
       } else {
         err.textContent = '';
       }
-      items.push({ label: 'Lägg till M3U-länk', action: function () { openPlaylistForm(null, 'm3u'); } });
-      items.push({ label: 'Lägg till Xtream Codes', action: function () { openPlaylistForm(null, 'xtream'); } });
-      if (settings.playlists.length) items.push({ label: 'Inställningar', action: openSettings });
+      items.push({ label: t('Add M3U link'), action: function () { openPlaylistForm(null, 'm3u'); } });
+      items.push({ label: t('Add Xtream Codes'), action: function () { openPlaylistForm(null, 'xtream'); } });
+      if (settings.playlists.length) items.push({ label: t('Settings'), action: openSettings });
       list.setItems(items, 0);
       const nb = phoneBox();
       root.replaceChild(nb, boxEl);

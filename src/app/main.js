@@ -1,4 +1,5 @@
 // Luma IPTV – startpunkt.
+import { t, setLang } from './i18n';
 import { $, el, toast } from './util';
 import { keyName } from './keys';
 import { detectService, net, serviceJson } from './net';
@@ -15,7 +16,7 @@ let guide = null;
 let full = null;
 let welcome = null;
 
-// ------------------------------------------------------------ Skalning till skärmen
+// ------------------------------------------------------------ Scaling to the screen
 function fit() {
   const stage = $('#stage');
   const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
@@ -37,7 +38,7 @@ function updateVStatus(state, msg) {
   $('.msg', vs).textContent = msg || '';
 }
 
-// ------------------------------------------------------------ Navigering
+// ------------------------------------------------------------ Navigation
 function loadingScreen(text) {
   const root = el('div', 'loading-screen');
   root.appendChild(el('div', 'spinner'));
@@ -49,7 +50,7 @@ async function reload(force) {
   resetStack();
   stopPlayback();
   guide = null;
-  const ld = push(loadingScreen(force ? 'Uppdaterar spellistan…' : 'Laddar spellistan…'));
+  const ld = push(loadingScreen(force ? t('Updating playlist…') : t('Loading playlist…')));
   const ok = await loadActive(force);
   pop(ld);
   if (!ok) {
@@ -75,12 +76,12 @@ function openFullscreen() {
 }
 
 function exit() {
-  dialog('Avsluta Luma IPTV?', '', ['Avsluta', 'Avbryt']).then(function (i) {
+  dialog(t('Exit Luma IPTV?'), '', [t('Exit'), t('Cancel')]).then(function (i) {
     if (i !== 0) return;
     stopPlayback();
-    try { window.tizen.application.getCurrentApplication().exit(); return; } catch (e) { /* inte tillgängligt i TizenBrew */ }
+    try { window.tizen.application.getCurrentApplication().exit(); return; } catch (e) { /* not available in TizenBrew */ }
     if (window.history.length > 1) window.history.back();
-    else toast('Tryck på EXIT eller HOME på fjärrkontrollen');
+    else toast(t('Press EXIT or HOME on the remote'));
   });
 }
 
@@ -94,7 +95,7 @@ app.nav = {
   stop: function () { stopPlayback(); }
 };
 
-// ------------------------------------------------------------ Tangenter (med långt tryck på OK)
+// ------------------------------------------------------------ Keys (with long press on OK)
 let okDown = false;
 let okTimer = null;
 let okLong = false;
@@ -103,13 +104,13 @@ function onKeyDown(e) {
   const name = keyName(e);
   const active = document.activeElement;
   if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
-    // Inmatningsfältet tar hand om tangenterna själv
+    // The input field handles the keys itself
     return;
   }
   if (!name) return;
   e.preventDefault();
   if (name === 'ok') {
-    if (okDown) return; // automatisk upprepning
+    if (okDown) return; // auto-repeat
     okDown = true;
     okLong = false;
     clearTimeout(okTimer);
@@ -132,7 +133,7 @@ function onKeyUp(e) {
   okDown = false;
 }
 
-// ------------------------------------------------------------ Spellistor från mobilen
+// ------------------------------------------------------------ Playlists from the phone
 let inboxBusy = false;
 function pollInbox() {
   if (!net.service || inboxBusy) return;
@@ -147,12 +148,12 @@ function pollInbox() {
       last = addPlaylist(it, true);
     });
     save();
-    toast('Spellista mottagen från mobilen: ' + last.name, 4000);
+    toast(t('Playlist received from your phone: {name}', { name: last.name }), 4000);
     reload(true);
   }, function () { inboxBusy = false; });
 }
 
-// Om tjänsten inte hann starta vid uppstart: leta vidare i bakgrunden
+// If the service did not start in time: keep looking in the background
 function watchService() {
   setInterval(function () {
     if (net.service) return;
@@ -166,6 +167,7 @@ function watchService() {
 
 // ------------------------------------------------------------ Start
 async function boot() {
+  setLang(settings.lang || 'en');
   fit();
   window.addEventListener('resize', fit);
   document.addEventListener('keydown', onKeyDown, true);
@@ -175,7 +177,7 @@ async function boot() {
   app.player.on(updateVStatus);
   net.ua = settings.ua || '';
 
-  const ld = push(loadingScreen('Startar…'));
+  const ld = push(loadingScreen(t('Starting…')));
   await detectService(settings.playlists.length ? 6000 : 4000);
   pop(ld);
   watchService();
@@ -189,7 +191,7 @@ async function boot() {
   reload(false);
 }
 
-onChange(function () { /* plats för framtida globala reaktioner */ });
+onChange(function () { /* room for future global reactions */ });
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();

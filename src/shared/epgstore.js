@@ -1,4 +1,4 @@
-// Håller EPG-data i minnet, filtrerat på de kanaler spellistan faktiskt har.
+// Keeps EPG data in memory, filtered to the channels the playlist actually has.
 import { XmltvParser } from './xmltv';
 
 export function normName(s) {
@@ -21,7 +21,7 @@ export class EpgStore {
     this.programmeCount = 0;
   }
 
-  // keys: lista med {id, name}; används för att bara spara relevanta program.
+  // keys: list of {id, name}; used to keep only relevant programmes.
   createParser(keys, from, to) {
     const wantIds = {};
     const wantNames = {};
@@ -67,7 +67,7 @@ export class EpgStore {
     const progs = this.programmes;
     Object.keys(progs).forEach(function (id) {
       progs[id].sort(function (a, b) { return a[0] - b[0]; });
-      // Ta bort dubbletter (samma starttid) som uppstår när flera källor används
+      // Remove duplicates (same start time) that appear when several sources are used
       const out = [];
       for (let i = 0; i < progs[id].length; i++) {
         const p = progs[id][i];

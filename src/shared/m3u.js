@@ -1,4 +1,4 @@
-// Parser för M3U/M3U8-spellistor (IPTV-format med #EXTINF-attribut).
+// Parser for M3U/M3U8 playlists (IPTV format with #EXTINF attributes).
 
 const ATTR_RE = /([a-zA-Z0-9_-]+)="([^"]*)"/g;
 
@@ -10,7 +10,7 @@ function parseAttrs(str) {
   return attrs;
 }
 
-// Namnet står efter det sista kommatecknet som inte ligger inom citattecken.
+// The name comes after the last comma that is not inside quotes.
 function extinfName(line) {
   let inQuote = false;
   let lastComma = -1;
@@ -41,7 +41,7 @@ export function parseM3U(text) {
     if (line.indexOf('#EXTINF') === 0) {
       const a = parseAttrs(line);
       cur = {
-        name: extinfName(line) || a['tvg-name'] || 'Kanal',
+        name: extinfName(line) || a['tvg-name'] || 'Channel',
         tvgId: a['tvg-id'] || '',
         tvgName: a['tvg-name'] || '',
         logo: a['tvg-logo'] || a['logo'] || '',
@@ -66,8 +66,8 @@ export function parseM3U(text) {
     }
     if (line.charAt(0) === '#') continue;
 
-    // URL-rad
-    if (!cur) cur = { name: line.split('/').pop() || 'Kanal', tvgId: '', tvgName: '', logo: '', group: '', chno: 0, catchup: '', catchupDays: 0, catchupSource: '', ua: '' };
+    // URL line
+    if (!cur) cur = { name: line.split('/').pop() || 'Channel', tvgId: '', tvgName: '', logo: '', group: '', chno: 0, catchup: '', catchupDays: 0, catchupSource: '', ua: '' };
     if (!cur.group && curGroup) cur.group = curGroup;
     if (!cur.group) cur.group = 'Övrigt';
     cur.url = line;

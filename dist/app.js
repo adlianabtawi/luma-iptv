@@ -4,6 +4,441 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 (() => {
+  var SV = {
+    "Updating playlist\u2026": "Uppdaterar spellistan\u2026",
+    "Loading playlist\u2026": "Laddar spellistan\u2026",
+    "Exit Luma IPTV?": "Avsluta Luma IPTV?",
+    "Exit": "Avsluta",
+    "Cancel": "Avbryt",
+    "Press EXIT or HOME on the remote": "Tryck p\xE5 EXIT eller HOME p\xE5 fj\xE4rrkontrollen",
+    "Playlist received from your phone: {name}": "Spellista mottagen fr\xE5n mobilen: {name}",
+    "Starting\u2026": "Startar\u2026",
+    "Timed out": "Tidsgr\xE4ns n\xE5ddes",
+    "Could not reach the server (CORS or network error). The service is not running.": "Kunde inte n\xE5 servern (CORS eller n\xE4tverksfel). Tj\xE4nsten \xE4r inte ig\xE5ng.",
+    "The server did not respond with valid JSON": "Servern svarade inte med giltig JSON",
+    "The video element reported error {code}": "Videoelementet rapporterade fel {code}",
+    "Retrying\u2026": "F\xF6rs\xF6ker igen\u2026",
+    "Connecting\u2026": "Ansluter\u2026",
+    "No picture after {s} s": "Ingen bild efter {s} s",
+    "The channel could not be played.": "Kanalen kunde inte spelas.",
+    "{lib} is not supported here": "{lib} st\xF6ds inte h\xE4r",
+    "Unexpected response from the Xtream server": "Ov\xE4ntat svar fr\xE5n Xtream-servern",
+    "Wrong username or password": "Fel anv\xE4ndarnamn eller l\xF6senord",
+    "The account is not active ({status})": "Kontot \xE4r inte aktivt ({status})",
+    "Channel {n}": "Kanal {n}",
+    "The file does not look like an M3U playlist": "Filen ser inte ut som en M3U-spellista",
+    "The playlist contains no channels": "Spellistan inneh\xE5ller inga kanaler",
+    "All channels": "Alla kanaler",
+    "Favorites": "Favoriter",
+    "Recently watched": "Senast sedda",
+    "Removed from favorites: {name}": "Borttagen fr\xE5n favoriter: {name}",
+    "Added to favorites: {name}": "Tillagd i favoriter: {name}",
+    "Recently watched has been cleared": "Senast sedda har rensats",
+    "Other": "\xD6vrigt",
+    "No EPG source set": "Ingen EPG-k\xE4lla angiven",
+    "No programmes found": "Inga program hittades",
+    "Unknown error": "Ok\xE4nt fel",
+    "Today": "Idag",
+    "Tomorrow": "Imorgon",
+    "Yesterday": "Ig\xE5r",
+    "Could not load {file}": "Kunde inte ladda {file}",
+    "Paused": "Pausad",
+    "{n} min left": "{n} min kvar",
+    "No programme information": "Ingen programinformation",
+    "Next": "Sedan",
+    "switch group": "byt grupp",
+    "Play \xB7 OK again = full screen": "Spela \xB7 OK igen = helsk\xE4rm",
+    "Favorite": "Favorit",
+    "Search": "S\xF6k",
+    "Groups": "Grupper",
+    "Settings": "Inst\xE4llningar",
+    "Hold OK": "H\xE5ll OK",
+    "Channel menu": "Kanalmeny",
+    "Loading TV guide\u2026": "Laddar programguide\u2026",
+    "TV guide: {error}": "Programguide: {error}",
+    "No TV guide (add an EPG URL in settings)": "Ingen programguide (l\xE4gg till EPG-adress i inst\xE4llningar)",
+    "Untitled": "Utan titel",
+    "NOW": "NU",
+    "{n} min": "{n} min",
+    "Loading programme information\u2026": "H\xE4mtar programinformation\u2026",
+    "No favorites yet. Select a channel and press the red button.": "Inga favoriter \xE4n. Markera en kanal och tryck p\xE5 den r\xF6da knappen.",
+    "You have not watched any channels yet.": "Du har inte tittat p\xE5 n\xE5gra kanaler \xE4n.",
+    "This group is empty.": "Gruppen \xE4r tom.",
+    "Clear the list": "Rensa listan",
+    "Play in full screen": "Spela i helsk\xE4rm",
+    "Remove from favorites": "Ta bort fr\xE5n favoriter",
+    "Add to favorites": "L\xE4gg till i favoriter",
+    "Remove from group \u201C{group}\u201D": "Ta bort fr\xE5n gruppen \u201D{group}\u201D",
+    "The channel was removed. Put it back under Settings \u2192 Edit groups.": "Kanalen \xE4r borttagen. L\xE4gg tillbaka den under Inst\xE4llningar \u2192 Redigera grupper.",
+    "Go to group \u201C{group}\u201D": "G\xE5 till gruppen \u201D{group}\u201D",
+    "Edit group \u201C{group}\u201D\u2026": "Redigera gruppen \u201D{group}\u201D\u2026",
+    "Channel: {n}": "Kanal: {n}",
+    "Save": "Spara",
+    "Press OK to type.": "Tryck OK f\xF6r att skriva.",
+    "Choose with left/right.": "V\xE4lj med v\xE4nster/h\xF6ger.",
+    "Type": "Typ",
+    "M3U link": "M3U-l\xE4nk",
+    "Name": "Namn",
+    "My playlist": "Min spellista",
+    "M3U URL": "M3U-adress",
+    "Username": "Anv\xE4ndarnamn",
+    "Password": "L\xF6senord",
+    "EPG URL (optional)": "EPG-adress (valfritt)",
+    "Leave empty to use the playlist\u2019s own": "L\xE4mna tomt f\xF6r att anv\xE4nda spellistans egen",
+    "XMLTV URL (.xml or .xml.gz). Separate several URLs with commas. Leave empty to use the URL in the playlist or the Xtream server\u2019s EPG.": "XMLTV-adress (.xml eller .xml.gz). Flera adresser kan skiljas med kommatecken. L\xE4mna tomt f\xF6r att anv\xE4nda adressen i spellistan eller Xtream-serverns EPG.",
+    "The M3U URL must start with http:// or https://": "M3U-adressen m\xE5ste b\xF6rja med http:// eller https://",
+    "Enter the server address": "Ange serveradressen",
+    "Enter the username": "Ange anv\xE4ndarnamn",
+    "Playlist": "Spellista",
+    "Edit playlist": "Redigera spellista",
+    "Add playlist": "L\xE4gg till spellista",
+    "Use this playlist": "Anv\xE4nd den h\xE4r spellistan",
+    "Refresh now": "Uppdatera nu",
+    "Edit": "Redigera",
+    "Delete": "Ta bort",
+    "Delete {name}?": "Ta bort {name}?",
+    "Favorites and history for this playlist are deleted too.": "Favoriter och historik f\xF6r spellistan tas ocks\xE5 bort.",
+    "Add from your phone": "L\xE4gg till fr\xE5n mobilen",
+    "Scan the code with your phone (on the same Wi-Fi as the TV) and paste your playlist there.": "Skanna koden med mobilen (samma wifi som TV:n) och klistra in din spellista d\xE4r.",
+    "The phone page could not be started on the TV. Use the remote instead.": "Mobilsidan kunde inte startas p\xE5 TV:n. Anv\xE4nd fj\xE4rrkontrollen i st\xE4llet.",
+    "The Luma service on the TV is not running, so the phone page is not available. Restart the app from TizenBrew.": "Luma-tj\xE4nsten p\xE5 TV:n \xE4r inte ig\xE5ng, s\xE5 mobilsidan \xE4r inte tillg\xE4nglig. Starta om appen fr\xE5n TizenBrew.",
+    "Automatic": "Automatisk",
+    "TV built-in": "TV:ns inbyggda",
+    "Preview": "F\xF6rhandsvisning",
+    "Full screen": "Helsk\xE4rm",
+    "None": "Ingen",
+    "Loading\u2026": "Laddar\u2026",
+    "{n} programmes": "{n} program",
+    "Ready": "Klar",
+    "Error: {error}": "Fel: {error}",
+    "No source": "Ingen k\xE4lla",
+    "Rename group": "Byt namn p\xE5 grupp",
+    "New name": "Nytt namn",
+    "Original name: {name}. Leave empty to go back to the original name.": "Originalnamn: {name}. L\xE4mna tomt f\xF6r att \xE5terg\xE5 till originalnamnet.",
+    "The group is now called {name}": "Gruppen heter nu {name}",
+    "Edit groups": "Redigera grupper",
+    "Channels in {group}": "Kanaler i {group}",
+    "{n} of {total} channels shown": "{n} av {total} kanaler visas",
+    "Removed": "Borttagen",
+    "Shown": "Visas",
+    "OK to remove the channel from the group or put it back.": "OK f\xF6r att ta bort kanalen fr\xE5n gruppen eller l\xE4gga tillbaka den.",
+    "Rename": "Byt namn",
+    "Remove or restore channels": "Ta bort eller l\xE4gg tillbaka kanaler",
+    "Move group": "Flytta gruppen",
+    "Show group again": "Visa gruppen igen",
+    "Hide group": "D\xF6lj gruppen",
+    "Restore original name ({name})": "\xC5terst\xE4ll originalnamnet ({name})",
+    "Hidden": "Dold",
+    "{n} channels": "{n} kanaler",
+    "{n} removed": "{n} borttagna",
+    "Restore original order": "\xC5terst\xE4ll ursprunglig ordning",
+    "Move the group with up/down. Press OK or Back when you are done.": "Flytta gruppen med upp/ner. Tryck OK eller Tillbaka n\xE4r du \xE4r klar.",
+    "OK to rename, remove channels, move or hide the group. The order and names apply to the guide and the channel list.": "OK f\xF6r att byta namn, ta bort kanaler, flytta eller d\xF6lja gruppen. Ordningen och namnen g\xE4ller i guiden och kanallistan.",
+    "The order has been saved": "Ordningen har sparats",
+    "Restore the order?": "\xC5terst\xE4ll ordningen?",
+    "The groups are sorted as in the playlist. Names and removed channels are kept.": "Grupperna sorteras som i spellistan. Namn och borttagna kanaler beh\xE5lls.",
+    "Restore": "\xC5terst\xE4ll",
+    "Playlists": "Spellistor",
+    "The playlist in use. OK to refresh, edit or delete.": "Spellistan som anv\xE4nds nu. OK f\xF6r att uppdatera, redigera eller ta bort.",
+    "OK to switch to this playlist.": "OK f\xF6r att byta till den h\xE4r spellistan.",
+    "M3U link or Xtream Codes account.": "M3U-l\xE4nk eller Xtream Codes-konto.",
+    "Shows a QR code. Fill in the details on your phone instead of with the remote.": "Visar en QR-kod. Fyll i uppgifterna p\xE5 mobilen i st\xE4llet f\xF6r med fj\xE4rrkontrollen.",
+    "TV guide (EPG)": "Programguide (EPG)",
+    "Status": "Status",
+    "OK to reload the TV guide now.": "OK f\xF6r att ladda om programguiden nu.",
+    "Reloading the TV guide": "Programguiden laddas om",
+    "Time shift": "Tidsf\xF6rskjutning",
+    "If the programme times are wrong, you can shift them here.": "Om programtiderna inte st\xE4mmer med verkligheten kan du flytta dem h\xE4r.",
+    "Days ahead": "Dagar fram\xE5t",
+    "1 day": "1 dag",
+    "{n} days": "{n} dagar",
+    "More days use more memory on the TV. Start with 2.": "Fler dagar tar mer minne p\xE5 TV:n. B\xF6rja med 2.",
+    "Playback": "Uppspelning",
+    "Player engine": "Spelarmotor",
+    "Automatic tries the TV\u2019s built-in player first and switches to HLS.js or mpegts.js if the channel does not start.": "Automatisk provar TV:ns inbyggda spelare f\xF6rst och byter till HLS.js eller mpegts.js om kanalen inte startar.",
+    "Xtream format": "Xtream-format",
+    "HLS works best with the TV\u2019s built-in player. Try MPEG-TS if your provider does not support HLS.": "HLS fungerar b\xE4st med TV:ns inbyggda spelare. Prova MPEG-TS om din leverant\xF6r inte st\xF6der HLS.",
+    "On start": "Vid start",
+    "What happens with the last watched channel when the app starts.": "Vad som h\xE4nder med senast sedda kanal n\xE4r appen startar.",
+    "Default": "Standard",
+    "Some providers require a specific User-Agent. Used when streams and playlists are loaded through the service.": "Vissa leverant\xF6rer kr\xE4ver en viss User-Agent. Anv\xE4nds n\xE4r str\xF6mmar och spellistor h\xE4mtas via tj\xE4nsten.",
+    "Leave empty for the default.": "L\xE4mna tomt f\xF6r standard.",
+    "Appearance": "Utseende",
+    "Language": "Spr\xE5k",
+    "The language of the app. The app restarts when you change it.": "Appens spr\xE5k. Appen startar om n\xE4r du byter.",
+    "Show channel numbers": "Visa kanalnummer",
+    "On": "P\xE5",
+    "Off": "Av",
+    "Off: the app does not save which channels you watch, the list is cleared and the Recently watched group is not shown.": "Av: appen sparar inte vilka kanaler du tittar p\xE5, listan t\xF6ms och gruppen Senast sedda visas inte.",
+    "Turn off Recently watched?": "St\xE4ng av Senast sedda?",
+    "The list is cleared and no channels are saved until you turn it on again.": "Listan t\xF6ms och inga kanaler sparas f\xF6rr\xE4n du s\xE4tter p\xE5 det igen.",
+    "Turn off": "St\xE4ng av",
+    "Clear recently watched": "Rensa senast sedda",
+    "Empties the Recently watched list for this playlist. Favorites are not affected.": "T\xF6mmer listan Senast sedda f\xF6r den h\xE4r spellistan. Favoriterna p\xE5verkas inte.",
+    "Clear recently watched?": "Rensa senast sedda?",
+    "Favorites are not affected.": "Favoriterna p\xE5verkas inte.",
+    "Clear": "Rensa",
+    "{n} groups": "{n} grupper",
+    "Rename groups, change their order, hide groups and remove channels from a group.": "Byt namn p\xE5 grupper, \xE4ndra ordningen, d\xF6lj grupper och ta bort kanaler fr\xE5n en grupp.",
+    "About": "Om",
+    "Free IPTV player for TizenBrew. The app contains no channels \u2013 you use your own playlist.": "Gratis IPTV-spelare f\xF6r TizenBrew. Appen inneh\xE5ller inga kanaler \u2013 du anv\xE4nder din egen spellista.",
+    "Service on the TV": "Tj\xE4nst p\xE5 TV:n",
+    "Running (v{v})": "Ig\xE5ng (v{v})",
+    "Not running": "Inte ig\xE5ng",
+    "The service loads playlists and EPG for the app and makes the phone page possible. If it is not running: restart the app from TizenBrew.": "Tj\xE4nsten h\xE4mtar spellistor och EPG \xE5t appen och g\xF6r mobilsidan m\xF6jlig. Om den inte \xE4r ig\xE5ng: starta om appen fr\xE5n TizenBrew.",
+    "Phone page": "Mobilsida",
+    "Search channel": "S\xF6k kanal",
+    "Type a channel name\u2026": "Skriv kanalnamn\u2026",
+    "{n} results": "{n} tr\xE4ffar",
+    "Free IPTV player for your Samsung TV. Add your own playlist to get started \u2013 the app contains no channels.": "Gratis IPTV-spelare f\xF6r din Samsung-TV. L\xE4gg till din egen spellista f\xF6r att komma ig\xE5ng \u2013 appen inneh\xE5ller inga kanaler.",
+    "The playlist \u201C{name}\u201D could not be loaded: {error}": "Spellistan \u201D{name}\u201D kunde inte laddas: {error}",
+    "Try again": "F\xF6rs\xF6k igen",
+    "Edit the playlist": "Redigera spellistan",
+    "Add M3U link": "L\xE4gg till M3U-l\xE4nk",
+    "Add Xtream Codes": "L\xE4gg till Xtream Codes"
+  };
+  var AR = {
+    "Updating playlist\u2026": "\u062C\u0627\u0631\u064D \u062A\u062D\u062F\u064A\u062B \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644\u2026",
+    "Loading playlist\u2026": "\u062C\u0627\u0631\u064D \u062A\u062D\u0645\u064A\u0644 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644\u2026",
+    "Exit Luma IPTV?": "\u0647\u0644 \u062A\u0631\u064A\u062F \u0627\u0644\u062E\u0631\u0648\u062C \u0645\u0646 Luma IPTV\u061F",
+    "Exit": "\u062E\u0631\u0648\u062C",
+    "Cancel": "\u0625\u0644\u063A\u0627\u0621",
+    "Press EXIT or HOME on the remote": "\u0627\u0636\u063A\u0637 EXIT \u0623\u0648 HOME \u0639\u0644\u0649 \u062C\u0647\u0627\u0632 \u0627\u0644\u062A\u062D\u0643\u0645",
+    "Playlist received from your phone: {name}": "\u062A\u0645 \u0627\u0633\u062A\u0644\u0627\u0645 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0645\u0646 \u0627\u0644\u0647\u0627\u062A\u0641: {name}",
+    "Starting\u2026": "\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u0634\u063A\u064A\u0644\u2026",
+    "Timed out": "\u0627\u0646\u062A\u0647\u062A \u0645\u0647\u0644\u0629 \u0627\u0644\u0627\u062A\u0635\u0627\u0644",
+    "Could not reach the server (CORS or network error). The service is not running.": "\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u0627\u0644\u062E\u0627\u062F\u0645 (\u062E\u0637\u0623 CORS \u0623\u0648 \u062E\u0637\u0623 \u0641\u064A \u0627\u0644\u0634\u0628\u0643\u0629). \u0627\u0644\u062E\u062F\u0645\u0629 \u0644\u0627 \u062A\u0639\u0645\u0644.",
+    "The server did not respond with valid JSON": "\u0644\u0645 \u064A\u064F\u0631\u0633\u0644 \u0627\u0644\u062E\u0627\u062F\u0645 \u0627\u0633\u062A\u062C\u0627\u0628\u0629 JSON \u0635\u0627\u0644\u062D\u0629",
+    "The video element reported error {code}": "\u0623\u0628\u0644\u063A \u0645\u0634\u063A\u0651\u0644 \u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0639\u0646 \u0627\u0644\u062E\u0637\u0623 {code}",
+    "Retrying\u2026": "\u062C\u0627\u0631\u064D \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629\u2026",
+    "Connecting\u2026": "\u062C\u0627\u0631\u064D \u0627\u0644\u0627\u062A\u0635\u0627\u0644\u2026",
+    "No picture after {s} s": "\u0644\u0627 \u062A\u0648\u062C\u062F \u0635\u0648\u0631\u0629 \u0628\u0639\u062F {s} \u062B\u0627\u0646\u064A\u0629",
+    "The channel could not be played.": "\u062A\u0639\u0630\u0651\u0631 \u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u0642\u0646\u0627\u0629.",
+    "{lib} is not supported here": "{lib} \u063A\u064A\u0631 \u0645\u062F\u0639\u0648\u0645 \u0647\u0646\u0627",
+    "Unexpected response from the Xtream server": "\u0627\u0633\u062A\u062C\u0627\u0628\u0629 \u063A\u064A\u0631 \u0645\u062A\u0648\u0642\u0639\u0629 \u0645\u0646 \u062E\u0627\u062F\u0645 Xtream",
+    "Wrong username or password": "\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0623\u0648 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u063A\u064A\u0631 \u0635\u062D\u064A\u062D\u0629",
+    "The account is not active ({status})": "\u0627\u0644\u062D\u0633\u0627\u0628 \u063A\u064A\u0631 \u0646\u0634\u0637 ({status})",
+    "Channel {n}": "\u0642\u0646\u0627\u0629 {n}",
+    "The file does not look like an M3U playlist": "\u0644\u0627 \u064A\u0628\u062F\u0648 \u0623\u0646 \u0627\u0644\u0645\u0644\u0641 \u0642\u0627\u0626\u0645\u0629 \u062A\u0634\u063A\u064A\u0644 M3U",
+    "The playlist contains no channels": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0644\u0627 \u062A\u062D\u062A\u0648\u064A \u0639\u0644\u0649 \u0642\u0646\u0648\u0627\u062A",
+    "All channels": "\u0643\u0644 \u0627\u0644\u0642\u0646\u0648\u0627\u062A",
+    "Favorites": "\u0627\u0644\u0645\u0641\u0636\u0644\u0629",
+    "Recently watched": "\u0634\u0648\u0647\u062F\u062A \u0645\u0624\u062E\u0631\u064B\u0627",
+    "Removed from favorites: {name}": "\u0623\u064F\u0632\u064A\u0644\u062A \u0645\u0646 \u0627\u0644\u0645\u0641\u0636\u0644\u0629: {name}",
+    "Added to favorites: {name}": "\u0623\u064F\u0636\u064A\u0641\u062A \u0625\u0644\u0649 \u0627\u0644\u0645\u0641\u0636\u0644\u0629: {name}",
+    "Recently watched has been cleared": "\u062A\u0645 \u0645\u0633\u062D \u0642\u0627\u0626\u0645\u0629 \u0645\u0627 \u0634\u0648\u0647\u062F \u0645\u0624\u062E\u0631\u064B\u0627",
+    "Other": "\u0623\u062E\u0631\u0649",
+    "No EPG source set": "\u0644\u0645 \u064A\u064F\u062D\u062F\u064E\u0651\u062F \u0645\u0635\u062F\u0631 \u0644\u062F\u0644\u064A\u0644 \u0627\u0644\u0628\u0631\u0627\u0645\u062C",
+    "No programmes found": "\u0644\u0645 \u064A\u064F\u0639\u062B\u0631 \u0639\u0644\u0649 \u0628\u0631\u0627\u0645\u062C",
+    "Unknown error": "\u062E\u0637\u0623 \u063A\u064A\u0631 \u0645\u0639\u0631\u0648\u0641",
+    "Today": "\u0627\u0644\u064A\u0648\u0645",
+    "Tomorrow": "\u063A\u062F\u064B\u0627",
+    "Yesterday": "\u0623\u0645\u0633",
+    "Could not load {file}": "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 {file}",
+    "Paused": "\u0645\u062A\u0648\u0642\u0641 \u0645\u0624\u0642\u062A\u064B\u0627",
+    "{n} min left": "\u0645\u062A\u0628\u0642\u064D\u0651 {n} \u062F\u0642\u064A\u0642\u0629",
+    "No programme information": "\u0644\u0627 \u062A\u0648\u062C\u062F \u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0639\u0646 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C",
+    "Next": "\u0627\u0644\u062A\u0627\u0644\u064A",
+    "switch group": "\u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629",
+    "Play \xB7 OK again = full screen": "\u062A\u0634\u063A\u064A\u0644 \xB7 OK \u0645\u0631\u0629 \u0623\u062E\u0631\u0649 = \u0645\u0644\u0621 \u0627\u0644\u0634\u0627\u0634\u0629",
+    "Favorite": "\u0645\u0641\u0636\u0644\u0629",
+    "Search": "\u0628\u062D\u062B",
+    "Groups": "\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A",
+    "Settings": "\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A",
+    "Hold OK": "\u0627\u0636\u063A\u0637 \u0645\u0637\u0648\u0644\u064B\u0627 \u0639\u0644\u0649 OK",
+    "Channel menu": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0642\u0646\u0627\u0629",
+    "Loading TV guide\u2026": "\u062C\u0627\u0631\u064D \u062A\u062D\u0645\u064A\u0644 \u062F\u0644\u064A\u0644 \u0627\u0644\u0628\u0631\u0627\u0645\u062C\u2026",
+    "TV guide: {error}": "\u062F\u0644\u064A\u0644 \u0627\u0644\u0628\u0631\u0627\u0645\u062C: {error}",
+    "No TV guide (add an EPG URL in settings)": "\u0644\u0627 \u064A\u0648\u062C\u062F \u062F\u0644\u064A\u0644 \u0628\u0631\u0627\u0645\u062C (\u0623\u0636\u0641 \u0631\u0627\u0628\u0637 EPG \u0641\u064A \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A)",
+    "Untitled": "\u0628\u0644\u0627 \u0639\u0646\u0648\u0627\u0646",
+    "NOW": "\u0627\u0644\u0622\u0646",
+    "{n} min": "{n} \u062F\u0642\u064A\u0642\u0629",
+    "Loading programme information\u2026": "\u062C\u0627\u0631\u064D \u062A\u062D\u0645\u064A\u0644 \u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C\u2026",
+    "No favorites yet. Select a channel and press the red button.": "\u0644\u0627 \u062A\u0648\u062C\u062F \u0645\u0641\u0636\u0644\u0629 \u0628\u0639\u062F. \u0627\u062E\u062A\u0631 \u0642\u0646\u0627\u0629 \u0648\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u0632\u0631 \u0627\u0644\u0623\u062D\u0645\u0631.",
+    "You have not watched any channels yet.": "\u0644\u0645 \u062A\u0634\u0627\u0647\u062F \u0623\u064A \u0642\u0646\u0627\u0629 \u0628\u0639\u062F.",
+    "This group is empty.": "\u0647\u0630\u0647 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u0641\u0627\u0631\u063A\u0629.",
+    "Clear the list": "\u0645\u0633\u062D \u0627\u0644\u0642\u0627\u0626\u0645\u0629",
+    "Play in full screen": "\u062A\u0634\u063A\u064A\u0644 \u0628\u0645\u0644\u0621 \u0627\u0644\u0634\u0627\u0634\u0629",
+    "Remove from favorites": "\u0625\u0632\u0627\u0644\u0629 \u0645\u0646 \u0627\u0644\u0645\u0641\u0636\u0644\u0629",
+    "Add to favorites": "\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0627\u0644\u0645\u0641\u0636\u0644\u0629",
+    "Remove from group \u201C{group}\u201D": "\u0625\u0632\u0627\u0644\u0629 \u0645\u0646 \u0645\u062C\u0645\u0648\u0639\u0629 \xAB{group}\xBB",
+    "The channel was removed. Put it back under Settings \u2192 Edit groups.": "\u0623\u064F\u0632\u064A\u0644\u062A \u0627\u0644\u0642\u0646\u0627\u0629. \u064A\u0645\u0643\u0646\u0643 \u0625\u0639\u0627\u062F\u062A\u0647\u0627 \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u2190 \u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A.",
+    "Go to group \u201C{group}\u201D": "\u0627\u0644\u0627\u0646\u062A\u0642\u0627\u0644 \u0625\u0644\u0649 \u0645\u062C\u0645\u0648\u0639\u0629 \xAB{group}\xBB",
+    "Edit group \u201C{group}\u201D\u2026": "\u062A\u0639\u062F\u064A\u0644 \u0645\u062C\u0645\u0648\u0639\u0629 \xAB{group}\xBB\u2026",
+    "Channel: {n}": "\u0627\u0644\u0642\u0646\u0627\u0629: {n}",
+    "Save": "\u062D\u0641\u0638",
+    "Press OK to type.": "\u0627\u0636\u063A\u0637 OK \u0644\u0644\u0643\u062A\u0627\u0628\u0629.",
+    "Choose with left/right.": "\u0627\u062E\u062A\u0631 \u0628\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u064A\u0633\u0627\u0631/\u0627\u0644\u064A\u0645\u064A\u0646.",
+    "Type": "\u0627\u0644\u0646\u0648\u0639",
+    "M3U link": "\u0631\u0627\u0628\u0637 M3U",
+    "Name": "\u0627\u0644\u0627\u0633\u0645",
+    "My playlist": "\u0642\u0627\u0626\u0645\u062A\u064A",
+    "M3U URL": "\u0631\u0627\u0628\u0637 M3U",
+    "Username": "\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645",
+    "Password": "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631",
+    "EPG URL (optional)": "\u0631\u0627\u0628\u0637 EPG (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)",
+    "Leave empty to use the playlist\u2019s own": "\u0627\u062A\u0631\u0643\u0647 \u0641\u0627\u0631\u063A\u064B\u0627 \u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0631\u0627\u0628\u0637 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644",
+    "XMLTV URL (.xml or .xml.gz). Separate several URLs with commas. Leave empty to use the URL in the playlist or the Xtream server\u2019s EPG.": "\u0631\u0627\u0628\u0637 XMLTV (\u200E.xml \u0623\u0648 \u200E.xml.gz). \u0627\u0641\u0635\u0644 \u0628\u064A\u0646 \u0639\u062F\u0629 \u0631\u0648\u0627\u0628\u0637 \u0628\u0641\u0648\u0627\u0635\u0644. \u0627\u062A\u0631\u0643\u0647 \u0641\u0627\u0631\u063A\u064B\u0627 \u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u0631\u0627\u0628\u0637 \u0627\u0644\u0645\u0648\u062C\u0648\u062F \u0641\u064A \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0623\u0648 \u062F\u0644\u064A\u0644 \u062E\u0627\u062F\u0645 Xtream.",
+    "The M3U URL must start with http:// or https://": "\u064A\u062C\u0628 \u0623\u0646 \u064A\u0628\u062F\u0623 \u0631\u0627\u0628\u0637 M3U \u0628\u0640 http:// \u0623\u0648 https://",
+    "Enter the server address": "\u0623\u062F\u062E\u0644 \u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u062E\u0627\u062F\u0645",
+    "Enter the username": "\u0623\u062F\u062E\u0644 \u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645",
+    "Playlist": "\u0642\u0627\u0626\u0645\u0629 \u062A\u0634\u063A\u064A\u0644",
+    "Edit playlist": "\u062A\u0639\u062F\u064A\u0644 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644",
+    "Add playlist": "\u0625\u0636\u0627\u0641\u0629 \u0642\u0627\u0626\u0645\u0629 \u062A\u0634\u063A\u064A\u0644",
+    "Use this playlist": "\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0647\u0630\u0647 \u0627\u0644\u0642\u0627\u0626\u0645\u0629",
+    "Refresh now": "\u062A\u062D\u062F\u064A\u062B \u0627\u0644\u0622\u0646",
+    "Edit": "\u062A\u0639\u062F\u064A\u0644",
+    "Delete": "\u062D\u0630\u0641",
+    "Delete {name}?": "\u062D\u0630\u0641 {name}\u061F",
+    "Favorites and history for this playlist are deleted too.": "\u0633\u062A\u064F\u062D\u0630\u0641 \u0623\u064A\u0636\u064B\u0627 \u0627\u0644\u0645\u0641\u0636\u0644\u0629 \u0648\u0633\u062C\u0644 \u0627\u0644\u0645\u0634\u0627\u0647\u062F\u0629 \u0627\u0644\u062E\u0627\u0635\u0627\u0646 \u0628\u0647\u0630\u0647 \u0627\u0644\u0642\u0627\u0626\u0645\u0629.",
+    "Add from your phone": "\u0627\u0644\u0625\u0636\u0627\u0641\u0629 \u0645\u0646 \u0627\u0644\u0647\u0627\u062A\u0641",
+    "Scan the code with your phone (on the same Wi-Fi as the TV) and paste your playlist there.": "\u0627\u0645\u0633\u062D \u0627\u0644\u0631\u0645\u0632 \u0628\u0647\u0627\u062A\u0641\u0643 (\u0639\u0644\u0649 \u0634\u0628\u0643\u0629 Wi-Fi \u0646\u0641\u0633\u0647\u0627 \u0627\u0644\u062A\u064A \u064A\u062A\u0635\u0644 \u0628\u0647\u0627 \u0627\u0644\u062A\u0644\u0641\u0627\u0632) \u0648\u0627\u0644\u0635\u0642 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0647\u0646\u0627\u0643.",
+    "The phone page could not be started on the TV. Use the remote instead.": "\u062A\u0639\u0630\u0651\u0631 \u062A\u0634\u063A\u064A\u0644 \u0635\u0641\u062D\u0629 \u0627\u0644\u0647\u0627\u062A\u0641 \u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u0641\u0627\u0632. \u0627\u0633\u062A\u062E\u062F\u0645 \u062C\u0647\u0627\u0632 \u0627\u0644\u062A\u062D\u0643\u0645 \u0628\u062F\u0644\u064B\u0627 \u0645\u0646 \u0630\u0644\u0643.",
+    "The Luma service on the TV is not running, so the phone page is not available. Restart the app from TizenBrew.": "\u062E\u062F\u0645\u0629 Luma \u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u0641\u0627\u0632 \u0644\u0627 \u062A\u0639\u0645\u0644\u060C \u0644\u0630\u0627 \u0635\u0641\u062D\u0629 \u0627\u0644\u0647\u0627\u062A\u0641 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D\u0629. \u0623\u0639\u062F \u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0645\u0646 TizenBrew.",
+    "Automatic": "\u062A\u0644\u0642\u0627\u0626\u064A",
+    "TV built-in": "\u0645\u0634\u063A\u0651\u0644 \u0627\u0644\u062A\u0644\u0641\u0627\u0632",
+    "Preview": "\u0645\u0639\u0627\u064A\u0646\u0629",
+    "Full screen": "\u0645\u0644\u0621 \u0627\u0644\u0634\u0627\u0634\u0629",
+    "None": "\u0644\u0627 \u0634\u064A\u0621",
+    "Loading\u2026": "\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026",
+    "{n} programmes": "{n} \u0628\u0631\u0646\u0627\u0645\u062C",
+    "Ready": "\u062C\u0627\u0647\u0632",
+    "Error: {error}": "\u062E\u0637\u0623: {error}",
+    "No source": "\u0644\u0627 \u064A\u0648\u062C\u062F \u0645\u0635\u062F\u0631",
+    "Rename group": "\u0625\u0639\u0627\u062F\u0629 \u062A\u0633\u0645\u064A\u0629 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629",
+    "New name": "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u062C\u062F\u064A\u062F",
+    "Original name: {name}. Leave empty to go back to the original name.": "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0623\u0635\u0644\u064A: {name}. \u0627\u062A\u0631\u0643\u0647 \u0641\u0627\u0631\u063A\u064B\u0627 \u0644\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0623\u0635\u0644\u064A.",
+    "The group is now called {name}": "\u0623\u0635\u0628\u062D \u0627\u0633\u0645 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 {name}",
+    "Edit groups": "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A",
+    "Channels in {group}": "\u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0641\u064A {group}",
+    "{n} of {total} channels shown": "\u062A\u064F\u0639\u0631\u0636 {n} \u0645\u0646 {total} \u0642\u0646\u0627\u0629",
+    "Removed": "\u0645\u064F\u0632\u0627\u0644\u0629",
+    "Shown": "\u0638\u0627\u0647\u0631\u0629",
+    "OK to remove the channel from the group or put it back.": "\u0627\u0636\u063A\u0637 OK \u0644\u0625\u0632\u0627\u0644\u0629 \u0627\u0644\u0642\u0646\u0627\u0629 \u0645\u0646 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u0623\u0648 \u0625\u0639\u0627\u062F\u062A\u0647\u0627.",
+    "Rename": "\u0625\u0639\u0627\u062F\u0629 \u062A\u0633\u0645\u064A\u0629",
+    "Remove or restore channels": "\u0625\u0632\u0627\u0644\u0629 \u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0623\u0648 \u0625\u0639\u0627\u062F\u062A\u0647\u0627",
+    "Move group": "\u0646\u0642\u0644 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629",
+    "Show group again": "\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u0645\u062C\u062F\u062F\u064B\u0627",
+    "Hide group": "\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629",
+    "Restore original name ({name})": "\u0627\u0633\u062A\u0639\u0627\u062F\u0629 \u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0623\u0635\u0644\u064A ({name})",
+    "Hidden": "\u0645\u062E\u0641\u064A\u0629",
+    "{n} channels": "{n} \u0642\u0646\u0627\u0629",
+    "{n} removed": "{n} \u0645\u064F\u0632\u0627\u0644\u0629",
+    "Restore original order": "\u0627\u0633\u062A\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u0623\u0635\u0644\u064A",
+    "Move the group with up/down. Press OK or Back when you are done.": "\u0627\u0646\u0642\u0644 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u0628\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u0623\u0639\u0644\u0649/\u0627\u0644\u0623\u0633\u0641\u0644. \u0627\u0636\u063A\u0637 OK \u0623\u0648 \u0631\u062C\u0648\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0646\u062A\u0647\u0627\u0621.",
+    "OK to rename, remove channels, move or hide the group. The order and names apply to the guide and the channel list.": "\u0627\u0636\u063A\u0637 OK \u0644\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u0633\u0645\u064A\u0629 \u0623\u0648 \u0625\u0632\u0627\u0644\u0629 \u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0623\u0648 \u0646\u0642\u0644 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u0623\u0648 \u0625\u062E\u0641\u0627\u0626\u0647\u0627. \u064A\u064F\u0637\u0628\u064E\u0651\u0642 \u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0648\u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0639\u0644\u0649 \u0627\u0644\u062F\u0644\u064A\u0644 \u0648\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0642\u0646\u0648\u0627\u062A.",
+    "The order has been saved": "\u062A\u0645 \u062D\u0641\u0638 \u0627\u0644\u062A\u0631\u062A\u064A\u0628",
+    "Restore the order?": "\u0627\u0633\u062A\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u0631\u062A\u064A\u0628\u061F",
+    "The groups are sorted as in the playlist. Names and removed channels are kept.": "\u0633\u062A\u064F\u0631\u062A\u064E\u0651\u0628 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A \u0643\u0645\u0627 \u0641\u064A \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644. \u062A\u0628\u0642\u0649 \u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0648\u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0627\u0644\u0645\u064F\u0632\u0627\u0644\u0629 \u0643\u0645\u0627 \u0647\u064A.",
+    "Restore": "\u0627\u0633\u062A\u0639\u0627\u062F\u0629",
+    "Playlists": "\u0642\u0648\u0627\u0626\u0645 \u0627\u0644\u062A\u0634\u063A\u064A\u0644",
+    "The playlist in use. OK to refresh, edit or delete.": "\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645\u0629 \u0627\u0644\u0622\u0646. \u0627\u0636\u063A\u0637 OK \u0644\u0644\u062A\u062D\u062F\u064A\u062B \u0623\u0648 \u0627\u0644\u062A\u0639\u062F\u064A\u0644 \u0623\u0648 \u0627\u0644\u062D\u0630\u0641.",
+    "OK to switch to this playlist.": "\u0627\u0636\u063A\u0637 OK \u0644\u0644\u0627\u0646\u062A\u0642\u0627\u0644 \u0625\u0644\u0649 \u0647\u0630\u0647 \u0627\u0644\u0642\u0627\u0626\u0645\u0629.",
+    "M3U link or Xtream Codes account.": "\u0631\u0627\u0628\u0637 M3U \u0623\u0648 \u062D\u0633\u0627\u0628 Xtream Codes.",
+    "Shows a QR code. Fill in the details on your phone instead of with the remote.": "\u064A\u0639\u0631\u0636 \u0631\u0645\u0632 QR. \u0623\u062F\u062E\u0644 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0646 \u0647\u0627\u062A\u0641\u0643 \u0628\u062F\u0644\u064B\u0627 \u0645\u0646 \u062C\u0647\u0627\u0632 \u0627\u0644\u062A\u062D\u0643\u0645.",
+    "TV guide (EPG)": "\u062F\u0644\u064A\u0644 \u0627\u0644\u0628\u0631\u0627\u0645\u062C (EPG)",
+    "Status": "\u0627\u0644\u062D\u0627\u0644\u0629",
+    "OK to reload the TV guide now.": "\u0627\u0636\u063A\u0637 OK \u0644\u0625\u0639\u0627\u062F\u0629 \u062A\u062D\u0645\u064A\u0644 \u062F\u0644\u064A\u0644 \u0627\u0644\u0628\u0631\u0627\u0645\u062C \u0627\u0644\u0622\u0646.",
+    "Reloading the TV guide": "\u062C\u0627\u0631\u064D \u0625\u0639\u0627\u062F\u0629 \u062A\u062D\u0645\u064A\u0644 \u062F\u0644\u064A\u0644 \u0627\u0644\u0628\u0631\u0627\u0645\u062C",
+    "Time shift": "\u0625\u0632\u0627\u062D\u0629 \u0627\u0644\u0648\u0642\u062A",
+    "If the programme times are wrong, you can shift them here.": "\u0625\u0630\u0627 \u0643\u0627\u0646\u062A \u0623\u0648\u0642\u0627\u062A \u0627\u0644\u0628\u0631\u0627\u0645\u062C \u063A\u064A\u0631 \u0635\u062D\u064A\u062D\u0629\u060C \u064A\u0645\u0643\u0646\u0643 \u0625\u0632\u0627\u062D\u062A\u0647\u0627 \u0645\u0646 \u0647\u0646\u0627.",
+    "Days ahead": "\u0627\u0644\u0623\u064A\u0627\u0645 \u0627\u0644\u0642\u0627\u062F\u0645\u0629",
+    "1 day": "\u064A\u0648\u0645 \u0648\u0627\u062D\u062F",
+    "{n} days": "{n} \u0623\u064A\u0627\u0645",
+    "More days use more memory on the TV. Start with 2.": "\u0627\u0644\u0623\u064A\u0627\u0645 \u0627\u0644\u0625\u0636\u0627\u0641\u064A\u0629 \u062A\u0633\u062A\u0647\u0644\u0643 \u0630\u0627\u0643\u0631\u0629 \u0623\u0643\u062B\u0631 \u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u0641\u0627\u0632. \u0627\u0628\u062F\u0623 \u0628\u064A\u0648\u0645\u064A\u0646.",
+    "Playback": "\u0627\u0644\u062A\u0634\u063A\u064A\u0644",
+    "Player engine": "\u0645\u062D\u0631\u0651\u0643 \u0627\u0644\u062A\u0634\u063A\u064A\u0644",
+    "Automatic tries the TV\u2019s built-in player first and switches to HLS.js or mpegts.js if the channel does not start.": "\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062A\u0644\u0642\u0627\u0626\u064A \u064A\u062C\u0631\u0651\u0628 \u0645\u0634\u063A\u0651\u0644 \u0627\u0644\u062A\u0644\u0641\u0627\u0632 \u0623\u0648\u0644\u064B\u0627\u060C \u062B\u0645 \u064A\u0646\u062A\u0642\u0644 \u0625\u0644\u0649 HLS.js \u0623\u0648 mpegts.js \u0625\u0630\u0627 \u0644\u0645 \u062A\u0628\u062F\u0623 \u0627\u0644\u0642\u0646\u0627\u0629.",
+    "Xtream format": "\u0635\u064A\u063A\u0629 Xtream",
+    "HLS works best with the TV\u2019s built-in player. Try MPEG-TS if your provider does not support HLS.": "\u062A\u0639\u0645\u0644 \u0635\u064A\u063A\u0629 HLS \u0628\u0623\u0641\u0636\u0644 \u0634\u0643\u0644 \u0645\u0639 \u0645\u0634\u063A\u0651\u0644 \u0627\u0644\u062A\u0644\u0641\u0627\u0632. \u062C\u0631\u0651\u0628 MPEG-TS \u0625\u0630\u0627 \u0643\u0627\u0646 \u0645\u0632\u0648\u0651\u062F \u0627\u0644\u062E\u062F\u0645\u0629 \u0644\u0627 \u064A\u062F\u0639\u0645 HLS.",
+    "On start": "\u0639\u0646\u062F \u0627\u0644\u062A\u0634\u063A\u064A\u0644",
+    "What happens with the last watched channel when the app starts.": "\u0645\u0627 \u064A\u062D\u062F\u062B \u0644\u0622\u062E\u0631 \u0642\u0646\u0627\u0629 \u0634\u0648\u0647\u062F\u062A \u0639\u0646\u062F \u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642.",
+    "Default": "\u0627\u0641\u062A\u0631\u0627\u0636\u064A",
+    "Some providers require a specific User-Agent. Used when streams and playlists are loaded through the service.": "\u0628\u0639\u0636 \u0627\u0644\u0645\u0632\u0648\u0651\u062F\u064A\u0646 \u064A\u0634\u062A\u0631\u0637\u0648\u0646 User-Agent \u0645\u0639\u064A\u0651\u0646\u064B\u0627. \u064A\u064F\u0633\u062A\u062E\u062F\u0645 \u0639\u0646\u062F \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0628\u062B \u0648\u0642\u0648\u0627\u0626\u0645 \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0639\u0628\u0631 \u0627\u0644\u062E\u062F\u0645\u0629.",
+    "Leave empty for the default.": "\u0627\u062A\u0631\u0643\u0647 \u0641\u0627\u0631\u063A\u064B\u0627 \u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u0627\u0641\u062A\u0631\u0627\u0636\u064A.",
+    "Appearance": "\u0627\u0644\u0645\u0638\u0647\u0631",
+    "Language": "\u0627\u0644\u0644\u063A\u0629",
+    "The language of the app. The app restarts when you change it.": "\u0644\u063A\u0629 \u0627\u0644\u062A\u0637\u0628\u064A\u0642. \u064A\u064F\u0639\u0627\u062F \u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0639\u0646\u062F \u062A\u063A\u064A\u064A\u0631\u0647\u0627.",
+    "Show channel numbers": "\u0625\u0638\u0647\u0627\u0631 \u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0642\u0646\u0648\u0627\u062A",
+    "On": "\u062A\u0634\u063A\u064A\u0644",
+    "Off": "\u0625\u064A\u0642\u0627\u0641",
+    "Off: the app does not save which channels you watch, the list is cleared and the Recently watched group is not shown.": "\u0625\u064A\u0642\u0627\u0641: \u0644\u0627 \u064A\u062D\u0641\u0638 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0627\u0644\u062A\u064A \u062A\u0634\u0627\u0647\u062F\u0647\u0627\u060C \u0648\u062A\u064F\u0645\u0633\u062D \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0648\u0644\u0627 \u062A\u0638\u0647\u0631 \u0645\u062C\u0645\u0648\u0639\u0629 \xAB\u0634\u0648\u0647\u062F\u062A \u0645\u0624\u062E\u0631\u064B\u0627\xBB.",
+    "Turn off Recently watched?": "\u0625\u064A\u0642\u0627\u0641 \xAB\u0634\u0648\u0647\u062F\u062A \u0645\u0624\u062E\u0631\u064B\u0627\xBB\u061F",
+    "The list is cleared and no channels are saved until you turn it on again.": "\u0633\u062A\u064F\u0645\u0633\u062D \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0648\u0644\u0646 \u062A\u064F\u062D\u0641\u0638 \u0623\u064A \u0642\u0646\u0648\u0627\u062A \u062D\u062A\u0649 \u062A\u0639\u064A\u062F \u062A\u0634\u063A\u064A\u0644\u0647\u0627.",
+    "Turn off": "\u0625\u064A\u0642\u0627\u0641",
+    "Clear recently watched": "\u0645\u0633\u062D \u0645\u0627 \u0634\u0648\u0647\u062F \u0645\u0624\u062E\u0631\u064B\u0627",
+    "Empties the Recently watched list for this playlist. Favorites are not affected.": "\u064A\u0645\u0633\u062D \u0642\u0627\u0626\u0645\u0629 \xAB\u0634\u0648\u0647\u062F\u062A \u0645\u0624\u062E\u0631\u064B\u0627\xBB \u0644\u0647\u0630\u0647 \u0627\u0644\u0642\u0627\u0626\u0645\u0629. \u0644\u0627 \u062A\u062A\u0623\u062B\u0631 \u0627\u0644\u0645\u0641\u0636\u0644\u0629.",
+    "Clear recently watched?": "\u0645\u0633\u062D \u0645\u0627 \u0634\u0648\u0647\u062F \u0645\u0624\u062E\u0631\u064B\u0627\u061F",
+    "Favorites are not affected.": "\u0644\u0627 \u062A\u062A\u0623\u062B\u0631 \u0627\u0644\u0645\u0641\u0636\u0644\u0629.",
+    "Clear": "\u0645\u0633\u062D",
+    "{n} groups": "{n} \u0645\u062C\u0645\u0648\u0639\u0629",
+    "Rename groups, change their order, hide groups and remove channels from a group.": "\u0623\u0639\u062F \u062A\u0633\u0645\u064A\u0629 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A \u0648\u063A\u064A\u0651\u0631 \u062A\u0631\u062A\u064A\u0628\u0647\u0627 \u0648\u0623\u062E\u0641\u0650\u0647\u0627 \u0648\u0623\u0632\u0650\u0644 \u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0645\u0646\u0647\u0627.",
+    "About": "\u062D\u0648\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642",
+    "Free IPTV player for TizenBrew. The app contains no channels \u2013 you use your own playlist.": "\u0645\u0634\u063A\u0651\u0644 IPTV \u0645\u062C\u0627\u0646\u064A \u0644\u0640 TizenBrew. \u0644\u0627 \u064A\u062D\u062A\u0648\u064A \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0639\u0644\u0649 \u0642\u0646\u0648\u0627\u062A\u060C \u0628\u0644 \u062A\u0633\u062A\u062E\u062F\u0645 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u062E\u0627\u0635\u0629 \u0628\u0643.",
+    "Service on the TV": "\u0627\u0644\u062E\u062F\u0645\u0629 \u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u0641\u0627\u0632",
+    "Running (v{v})": "\u062A\u0639\u0645\u0644 (\u0627\u0644\u0625\u0635\u062F\u0627\u0631 {v})",
+    "Not running": "\u0644\u0627 \u062A\u0639\u0645\u0644",
+    "The service loads playlists and EPG for the app and makes the phone page possible. If it is not running: restart the app from TizenBrew.": "\u062A\u062D\u0645\u0651\u0644 \u0627\u0644\u062E\u062F\u0645\u0629 \u0642\u0648\u0627\u0626\u0645 \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0648\u062F\u0644\u064A\u0644 \u0627\u0644\u0628\u0631\u0627\u0645\u062C \u0644\u0644\u062A\u0637\u0628\u064A\u0642 \u0648\u062A\u062A\u064A\u062D \u0635\u0641\u062D\u0629 \u0627\u0644\u0647\u0627\u062A\u0641. \u0625\u0630\u0627 \u0644\u0645 \u062A\u0643\u0646 \u062A\u0639\u0645\u0644\u060C \u0623\u0639\u062F \u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0645\u0646 TizenBrew.",
+    "Phone page": "\u0635\u0641\u062D\u0629 \u0627\u0644\u0647\u0627\u062A\u0641",
+    "Search channel": "\u0627\u0644\u0628\u062D\u062B \u0639\u0646 \u0642\u0646\u0627\u0629",
+    "Type a channel name\u2026": "\u0627\u0643\u062A\u0628 \u0627\u0633\u0645 \u0627\u0644\u0642\u0646\u0627\u0629\u2026",
+    "{n} results": "{n} \u0646\u062A\u064A\u062C\u0629",
+    "Free IPTV player for your Samsung TV. Add your own playlist to get started \u2013 the app contains no channels.": "\u0645\u0634\u063A\u0651\u0644 IPTV \u0645\u062C\u0627\u0646\u064A \u0644\u062A\u0644\u0641\u0627\u0632 Samsung. \u0623\u0636\u0641 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u062E\u0627\u0635\u0629 \u0628\u0643 \u0644\u0644\u0628\u062F\u0621\u060C \u0641\u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0644\u0627 \u064A\u062D\u062A\u0648\u064A \u0639\u0644\u0649 \u0642\u0646\u0648\u0627\u062A.",
+    "The playlist \u201C{name}\u201D could not be loaded: {error}": "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \xAB{name}\xBB: {error}",
+    "Try again": "\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629",
+    "Edit the playlist": "\u062A\u0639\u062F\u064A\u0644 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644",
+    "Add M3U link": "\u0625\u0636\u0627\u0641\u0629 \u0631\u0627\u0628\u0637 M3U",
+    "Add Xtream Codes": "\u0625\u0636\u0627\u0641\u0629 Xtream Codes"
+  };
+  var LANGUAGES = [["en", "English"], ["sv", "Svenska"], ["ar", "\u0627\u0644\u0639\u0631\u0628\u064A\u0629"]];
+  var DICTS = {
+    sv: SV,
+    ar: AR
+  };
+  var lang = "en";
+  function setLang(code) {
+    lang = DICTS[code] || code === "en" ? code : "en";
+    var root = document.documentElement;
+    root.setAttribute("lang", lang);
+    if (document.body) document.body.className = lang === "ar" ? "lang-ar" : "";
+  }
+  function getLang() {
+    return lang;
+  }
+  try {
+    var saved = JSON.parse(localStorage.getItem("luma-iptv.settings") || "{}").lang;
+    if (saved) setLang(saved);
+  } catch (e) {}
+  function t(text, vars) {
+    var d = DICTS[lang];
+    var s = d && d[text] || text;
+    if (vars) {
+      s = s.replace(/\{(\w+)\}/g, function (m, k) {
+        return vars[k] !== void 0 ? String(vars[k]) : m;
+      });
+    }
+    return s;
+  }
+  var NAMES = {
+    en: {
+      days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+      months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    },
+    sv: {
+      days: ["s\xF6n", "m\xE5n", "tis", "ons", "tor", "fre", "l\xF6r"],
+      months: ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
+    },
+    ar: {
+      days: ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0625\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"],
+      months: ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"]
+    }
+  };
+  function dayName(i) {
+    return (NAMES[lang] || NAMES.en).days[i];
+  }
+  function monthName(i) {
+    return (NAMES[lang] || NAMES.en).months[i];
+  }
   function $(sel, root) {
     return (root || document).querySelector(sel);
   }
@@ -23,22 +458,20 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var d = new Date(ms);
     return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
   }
-  var DAYS = ["s\xF6n", "m\xE5n", "tis", "ons", "tor", "fre", "l\xF6r"];
-  var MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
   function dayLabel(ms) {
     var d = new Date(ms);
     var today = new Date();
     var t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
     var d0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
     var diff = Math.round((d0 - t0) / 864e5);
-    if (diff === 0) return "Idag";
-    if (diff === 1) return "Imorgon";
-    if (diff === -1) return "Ig\xE5r";
-    return DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()];
+    if (diff === 0) return t("Today");
+    if (diff === 1) return t("Tomorrow");
+    if (diff === -1) return t("Yesterday");
+    return dayName(d.getDay()) + " " + d.getDate() + " " + monthName(d.getMonth());
   }
   function fullDate(ms) {
     var d = new Date(ms);
-    return DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()];
+    return dayName(d.getDay()) + " " + d.getDate() + " " + monthName(d.getMonth());
   }
   function clamp(v, a, b) {
     return v < a ? a : v > b ? b : v;
@@ -67,7 +500,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         resolve();
       };
       s.onerror = function () {
-        reject(new Error("Kunde inte ladda " + src));
+        reject(new Error(t("Could not load {file}", {
+          file: src
+        })));
       };
       document.head.appendChild(s);
     });
@@ -86,13 +521,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   }
   var toastTimer = null;
   function toast(msg, ms) {
-    var t = $("#toast");
-    if (!t) return;
-    t.textContent = msg;
-    t.className = "show";
+    var t2 = $("#toast");
+    if (!t2) return;
+    t2.textContent = msg;
+    t2.className = "show";
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
-      t.className = "";
+      t2.className = "";
     }, ms || 3e3);
   }
   var CODES = {
@@ -146,21 +581,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   function timeoutFetch(url, opts, ms) {
     return new Promise(function (resolve, reject) {
       var done = false;
-      var t = setTimeout(function () {
+      var t2 = setTimeout(function () {
         if (!done) {
           done = true;
-          reject(new Error("Tidsgr\xE4ns n\xE5ddes"));
+          reject(new Error(t2("Timed out")));
         }
       }, ms);
       fetch(url, opts).then(function (r) {
         if (done) return;
         done = true;
-        clearTimeout(t);
+        clearTimeout(t2);
         resolve(r);
       }, function (e) {
         if (done) return;
         done = true;
-        clearTimeout(t);
+        clearTimeout(t2);
         reject(e);
       });
     });
@@ -250,7 +685,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               _context2.n = 4;
               break;
             }
-            throw new Error("Kunde inte n\xE5 servern (CORS eller n\xE4tverksfel). Tj\xE4nsten \xE4r inte ig\xE5ng.");
+            throw new Error(t("Could not reach the server (CORS or network error). The service is not running."));
           case 4:
             throw _t2;
           case 5:
@@ -284,20 +719,20 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   }
   function _fetchJson() {
     _fetchJson = _asyncToGenerator(_regenerator().m(function _callee3(url, opts) {
-      var t, _t4;
+      var t2, _t4;
       return _regenerator().w(function (_context3) {
         while (1) switch (_context3.p = _context3.n) {
           case 0:
             _context3.n = 1;
             return fetchText(url, opts);
           case 1:
-            t = _context3.v;
+            t2 = _context3.v;
             _context3.p = 2;
-            return _context3.a(2, JSON.parse(t));
+            return _context3.a(2, JSON.parse(t2));
           case 3:
             _context3.p = 3;
             _t4 = _context3.v;
-            throw new Error("Servern svarade inte med giltig JSON");
+            throw new Error(t2("The server did not respond with valid JSON"));
           case 4:
             return _context3.a(2);
         }
@@ -347,6 +782,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     xtreamFormat: "m3u8",
     ua: "",
     autoplay: "preview",
+    lang: "en",
     showNumbers: true,
     recentEnabled: true,
     inboxSeen: 0
@@ -488,7 +924,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         if (self.state === "playing") self._armStall();
       });
       video.addEventListener("error", function () {
-        self._fail("Videoelementet rapporterade fel " + (video.error ? video.error.code : ""));
+        self._fail(t("The video element reported error {code}", {
+          code: video.error ? video.error.code : ""
+        }));
       });
     }
     on(fn) {
@@ -526,7 +964,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var token = ++this.token;
       var engine = this.engines[this.engineIdx];
       this.state = "loading";
-      this.message = this.engineIdx > 0 ? "F\xF6rs\xF6ker igen\u2026" : "Ansluter\u2026";
+      this.message = this.engineIdx > 0 ? t("Retrying\u2026") : t("Connecting\u2026");
       this._emit();
       this._armStall();
       var self = this;
@@ -546,7 +984,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         needHls().then(function () {
           if (token !== self.token) return;
           var Hls = window.Hls;
-          if (!Hls || !Hls.isSupported()) return self._next("hls.js st\xF6ds inte h\xE4r");
+          if (!Hls || !Hls.isSupported()) return self._next(t("{lib} is not supported here", {
+            lib: "hls.js"
+          }));
           var hls = new Hls({
             enableWorker: false,
             lowLatencyMode: false,
@@ -589,7 +1029,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         needMpegts().then(function () {
           if (token !== self.token) return;
           var m = window.mpegts;
-          if (!m || !m.isSupported()) return self._next("mpegts.js st\xF6ds inte h\xE4r");
+          if (!m || !m.isSupported()) return self._next(t("{lib} is not supported here", {
+            lib: "mpegts.js"
+          }));
           var pl = m.createPlayer({
             type: "mpegts",
             isLive: true,
@@ -630,7 +1072,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var token = this.token;
       this.stallTimer = setTimeout(function () {
         if (token !== self.token) return;
-        if (self.state === "loading") self._fail("Ingen bild efter " + STALL_MS / 1e3 + " s");else if (self.state === "playing") self._reconnect();
+        if (self.state === "loading") self._fail(t("No picture after {s} s", {
+          s: STALL_MS / 1e3
+        }));else if (self.state === "playing") self._reconnect();
       }, STALL_MS);
     }
     _playing() {
@@ -666,7 +1110,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
       clearTimeout(this.stallTimer);
       this.state = "error";
-      this.message = "Kanalen kunde inte spelas. " + (msg || "");
+      this.message = t("The channel could not be played.") + " " + (msg || "");
       this._emit();
     }
     _teardown() {
@@ -736,7 +1180,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       if (line.indexOf("#EXTINF") === 0) {
         var _a = parseAttrs(line);
         cur = {
-          name: extinfName(line) || _a["tvg-name"] || "Kanal",
+          name: extinfName(line) || _a["tvg-name"] || "Channel",
           tvgId: _a["tvg-id"] || "",
           tvgName: _a["tvg-name"] || "",
           logo: _a["tvg-logo"] || _a["logo"] || "",
@@ -761,7 +1205,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
       if (line.charAt(0) === "#") continue;
       if (!cur) cur = {
-        name: line.split("/").pop() || "Kanal",
+        name: line.split("/").pop() || "Channel",
         tvgId: "",
         tvgName: "",
         logo: "",
@@ -819,19 +1263,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               _context5.n = 2;
               break;
             }
-            throw new Error("Ov\xE4ntat svar fr\xE5n Xtream-servern");
+            throw new Error(t("Unexpected response from the Xtream server"));
           case 2:
             if (!(String(auth.user_info.auth) === "0")) {
               _context5.n = 3;
               break;
             }
-            throw new Error("Fel anv\xE4ndarnamn eller l\xF6senord");
+            throw new Error(t("Wrong username or password"));
           case 3:
             if (!(auth.user_info.status && auth.user_info.status !== "Active")) {
               _context5.n = 4;
               break;
             }
-            throw new Error("Kontot \xE4r inte aktivt (" + auth.user_info.status + ")");
+            throw new Error(t("The account is not active ({status})", {
+              status: auth.user_info.status
+            }));
           case 4:
             _context5.n = 5;
             return fetchJson(api + "&action=get_live_categories");
@@ -850,7 +1296,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             channels = (streams || []).map(function (s) {
               return {
                 xid: s.stream_id,
-                name: String(s.name || "").trim() || "Kanal " + s.stream_id,
+                name: String(s.name || "").trim() || t("Channel {n}", {
+                  n: s.stream_id
+                }),
                 tvgId: s.epg_channel_id || "",
                 tvgName: "",
                 logo: s.stream_icon || "",
@@ -899,7 +1347,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               _context6.n = 2;
               break;
             }
-            throw new Error("Filen ser inte ut som en M3U-spellista");
+            throw new Error(t("The file does not look like an M3U playlist"));
           case 2:
             return _context6.a(2, parseM3U(text));
         }
@@ -954,7 +1402,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               _context7.n = 7;
               break;
             }
-            throw new Error("Spellistan inneh\xE5ller inga kanaler");
+            throw new Error(t("The playlist contains no channels"));
           case 7:
             out = {
               channels: data.channels,
@@ -1079,9 +1527,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     if (xml.charAt(gt - 1) === "/") return "";
     var close = xml.indexOf("</" + name + ">", gt);
     if (close < 0) return "";
-    var t = xml.slice(gt + 1, close);
-    if (t.indexOf("<![CDATA[") >= 0) t = t.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
-    return decodeXml(t.trim());
+    var t2 = xml.slice(gt + 1, close);
+    if (t2.indexOf("<![CDATA[") >= 0) t2 = t2.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
+    return decodeXml(t2.trim());
   }
   function allChildText(xml, name) {
     var out = [];
@@ -1341,7 +1789,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               break;
             }
             epg.state = "none";
-            epg.error = "Ingen EPG-k\xE4lla angiven";
+            epg.error = t("No EPG source set");
             emit();
             return _context8.a(2);
           case 1:
@@ -1418,7 +1866,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             store.finish();
             epg.local = store;
             epg.state = store.programmeCount ? "ready" : "error";
-            epg.error = store.programmeCount ? "" : "Inga program hittades";
+            epg.error = store.programmeCount ? "" : t("No programmes found");
             epg.info = {
               programmes: store.programmeCount
             };
@@ -1449,7 +1897,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       emit();
     } else if (st.state === "error") {
       epg.state = "error";
-      epg.error = st.error || "Ok\xE4nt fel";
+      epg.error = st.error || t("Unknown error");
       emit();
     } else {
       epg.state = "loading";
@@ -1515,21 +1963,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
     return null;
   }
-  function nowNext(c, t) {
+  function nowNext(c, t2) {
     var list = programmes(c);
     if (!list) return {
       now: null,
       next: null,
       loaded: false
     };
-    t = t || Date.now();
+    t2 = t2 || Date.now();
     for (var i = 0; i < list.length; i++) {
-      if (list[i][0] <= t && list[i][1] > t) return {
+      if (list[i][0] <= t2 && list[i][1] > t2) return {
         now: list[i],
         next: list[i + 1] || null,
         loaded: true
       };
-      if (list[i][0] > t) return {
+      if (list[i][0] > t2) return {
         now: null,
         next: list[i],
         loaded: true
@@ -1566,16 +2014,16 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var rec = listFor(settings.recent, pid);
     var out = [{
       key: "all",
-      name: "Alla kanaler",
+      name: t("All channels"),
       count: app.model ? channelsIn("all").length : 0
     }, {
       key: "fav",
-      name: "Favoriter",
+      name: t("Favorites"),
       count: favs.length
     }];
     if (recentOn()) out.push({
       key: "recent",
-      name: "Senast sedda",
+      name: t("Recently watched"),
       count: rec.length
     });
     return out;
@@ -1630,7 +2078,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return {
         key: g.key,
         orig: g.name,
-        name: e.rename[g.name] || g.name,
+        name: displayGroup(g.name),
         hidden: hiddenG.indexOf(g.name) >= 0,
         all: g.channels,
         channels: g.channels.filter(function (c) {
@@ -1672,7 +2120,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     return !!c && !!build().hiddenCh[c.uid];
   }
   function displayGroup(orig) {
-    return app.def && edits().rename[orig] || orig;
+    return app.def && edits().rename[orig] || (orig === "\xD6vrigt" ? t("Other") : orig);
   }
   function groupName(key) {
     var sp = specialGroups();
@@ -1755,10 +2203,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var i = list.indexOf(c.uid);
     if (i >= 0) {
       list.splice(i, 1);
-      toast("Borttagen fr\xE5n favoriter: " + c.name);
+      toast(t("Removed from favorites: {name}", {
+        name: c.name
+      }));
     } else {
       list.push(c.uid);
-      toast("Tillagd i favoriter: " + c.name);
+      toast(t("Added to favorites: {name}", {
+        name: c.name
+      }));
     }
     save();
     changed("fav");
@@ -1767,7 +2219,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     if (!app.def) return;
     settings.recent[app.def.id] = [];
     save();
-    toast("Senast sedda har rensats");
+    toast(t("Recently watched has been cleared"));
     changed("group");
   }
   function playChannel(c) {
@@ -2022,7 +2474,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       box.appendChild(el("h2", "", title));
       if (text) box.appendChild(el("p", "", text));
       var btns = el("div", "btns");
-      var nodes = (buttons || ["OK"]).map(function (b) {
+      var nodes = (buttons || [t("OK")]).map(function (b) {
         var n = el("div", "btn", b);
         btns.appendChild(n);
         return n;
@@ -3508,7 +3960,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       render: function render(it, i, f) {
         var n = el("div", "mitem" + (it.type === "head" ? " head" : "") + (f ? " focus" : "") + (it.danger ? " danger" : ""));
         n.appendChild(el("div", "l ellipsis", it.label));
-        if (it.value) n.appendChild(el("div", "v ellipsis" + (it.arrows ? " arrows" : ""), String(it.value())));
+        if (it.value) {
+          var v = el("div", "v ellipsis" + (it.arrows ? " arrows" : ""));
+          v.appendChild(el("span", "vt", String(it.value())));
+          n.appendChild(v);
+        }
         return n;
       }
     });
@@ -3592,6 +4048,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         } else {
           var inp = document.createElement("input");
           inp.type = "text";
+          inp.setAttribute("dir", "auto");
           inp.value = values[f.key] || "";
           inp.placeholder = f.placeholder || "";
           inp.setAttribute("autocomplete", "off");
@@ -3625,8 +4082,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         rows.push(r);
       });
       var btns = el("div");
-      var save2 = el("div", "fbtn", "Spara");
-      var cancel = el("div", "fbtn", "Avbryt");
+      var save2 = el("div", "fbtn", t("Save"));
+      var cancel = el("div", "fbtn", t("Cancel"));
       btns.appendChild(save2);
       btns.appendChild(cancel);
       body.appendChild(btns);
@@ -3643,7 +4100,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         r2.className = base + (i === focus ? " focus" : "") + (r2 === editing ? " editing" : "");
       });
       var r = rows[focus];
-      help.textContent = r && r.field ? r.field.help || (r.field.type === "text" ? "Tryck OK f\xF6r att skriva." : "V\xE4lj med v\xE4nster/h\xF6ger.") : "";
+      help.textContent = r && r.field ? r.field.help || (r.field.type === "text" ? t("Press OK to type.") : t("Choose with left/right.")) : "";
     }
     function stopEdit() {
       editing = null;
@@ -3708,17 +4165,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   }
   var PL_FIELDS = [{
     key: "type",
-    label: "Typ",
+    label: t("Type"),
     type: "choice",
-    options: [["m3u", "M3U-l\xE4nk"], ["xtream", "Xtream Codes"]]
+    options: [["m3u", t("M3U link")], ["xtream", "Xtream Codes"]]
   }, {
     key: "name",
-    label: "Namn",
+    label: t("Name"),
     type: "text",
-    placeholder: "Min spellista"
+    placeholder: t("My playlist")
   }, {
     key: "url",
-    label: "M3U-adress",
+    label: t("M3U URL"),
     type: "text",
     placeholder: "http://\u2026/playlist.m3u",
     show: function show(v) {
@@ -3734,31 +4191,31 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
   }, {
     key: "user",
-    label: "Anv\xE4ndarnamn",
+    label: t("Username"),
     type: "text",
     show: function show(v) {
       return v.type === "xtream";
     }
   }, {
     key: "pass",
-    label: "L\xF6senord",
+    label: t("Password"),
     type: "text",
     show: function show(v) {
       return v.type === "xtream";
     }
   }, {
     key: "epg",
-    label: "EPG-adress (valfritt)",
+    label: t("EPG URL (optional)"),
     type: "text",
-    placeholder: "L\xE4mna tomt f\xF6r att anv\xE4nda spellistans egen",
-    help: "XMLTV-adress (.xml eller .xml.gz). Flera adresser kan skiljas med kommatecken. L\xE4mna tomt f\xF6r att anv\xE4nda adressen i spellistan eller Xtream-serverns EPG."
+    placeholder: t("Leave empty to use the playlist\u2019s own"),
+    help: t("XMLTV URL (.xml or .xml.gz). Separate several URLs with commas. Leave empty to use the URL in the playlist or the Xtream server\u2019s EPG.")
   }];
   function validate(v) {
     if (v.type === "m3u") {
-      if (!/^https?:\/\//i.test(v.url || "")) return "M3U-adressen m\xE5ste b\xF6rja med http:// eller https://";
+      if (!/^https?:\/\//i.test(v.url || "")) return t("The M3U URL must start with http:// or https://");
     } else {
-      if (!v.server) return "Ange serveradressen";
-      if (!v.user) return "Ange anv\xE4ndarnamn";
+      if (!v.server) return t("Enter the server address");
+      if (!v.user) return t("Enter the username");
     }
     return "";
   }
@@ -3779,7 +4236,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var def = {
       id: uid(),
       type: data.type === "xtream" ? "xtream" : "m3u",
-      name: data.name || (data.type === "xtream" ? "Xtream" : "Spellista") + " " + (settings.playlists.length + 1),
+      name: data.name || (data.type === "xtream" ? "Xtream" : t("Playlist")) + " " + (settings.playlists.length + 1),
       url: data.url || "",
       server: data.server || "",
       user: data.user || "",
@@ -3802,7 +4259,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       pass: "",
       epg: ""
     };
-    push(formScreen(def ? "Redigera spellista" : "L\xE4gg till spellista", PL_FIELDS, values, function (v) {
+    push(formScreen(def ? t("Edit playlist") : t("Add playlist"), PL_FIELDS, values, function (v) {
       var err = validate(v);
       if (err) return err;
       if (def) {
@@ -3817,19 +4274,19 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         app.nav.reload(true);
       }
       return "";
-    }, "Inst\xE4llningar"));
+    }, t("Settings")));
   }
   function playlistMenu(def) {
     var active = settings.activeId === def.id;
     menuDialog(def.name, [!active && {
-      label: "Anv\xE4nd den h\xE4r spellistan",
+      label: t("Use this playlist"),
       action: function action() {
         settings.activeId = def.id;
         save();
         app.nav.reload(false);
       }
     }, {
-      label: "Uppdatera nu",
+      label: t("Refresh now"),
       action: function action() {
         if (!active) {
           settings.activeId = def.id;
@@ -3838,15 +4295,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         app.nav.reload(true);
       }
     }, {
-      label: "Redigera",
+      label: t("Edit"),
       action: function action() {
         openPlaylistForm(def);
       }
     }, {
-      label: "Ta bort",
+      label: t("Delete"),
       danger: true,
       action: function action() {
-        dialog("Ta bort " + def.name + "?", "Favoriter och historik f\xF6r spellistan tas ocks\xE5 bort.", ["Ta bort", "Avbryt"]).then(function (i) {
+        dialog(t("Delete {name}?", {
+          name: def.name
+        }), t("Favorites and history for this playlist are deleted too."), [t("Delete"), t("Cancel")]).then(function (i) {
           if (i !== 0) return;
           settings.playlists = settings.playlists.filter(function (p) {
             return p.id !== def.id;
@@ -3880,16 +4339,16 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   function phoneBox() {
     var box = el("div", "qrbox");
     var url = lanUrl();
-    box.appendChild(el("h3", "", "L\xE4gg till fr\xE5n mobilen"));
+    box.appendChild(el("h3", "", t("Add from your phone")));
     if (url) {
-      box.appendChild(el("p", "", "Skanna koden med mobilen (samma wifi som TV:n) och klistra in din spellista d\xE4r."));
+      box.appendChild(el("p", "", t("Scan the code with your phone (on the same Wi-Fi as the TV) and paste your playlist there.")));
       var q = el("div", "qr");
       q.innerHTML = qrSvg(url);
       box.appendChild(q);
       box.appendChild(el("div", "url", url));
     } else {
       box.className = "qrbox off";
-      box.appendChild(el("p", "", net.service ? "Mobilsidan kunde inte startas p\xE5 TV:n. Anv\xE4nd fj\xE4rrkontrollen i st\xE4llet." : "Luma-tj\xE4nsten p\xE5 TV:n \xE4r inte ig\xE5ng, s\xE5 mobilsidan \xE4r inte tillg\xE4nglig. Starta om appen fr\xE5n TizenBrew."));
+      box.appendChild(el("p", "", net.service ? t("The phone page could not be started on the TV. Use the remote instead.") : t("The Luma service on the TV is not running, so the phone page is not available. Restart the app from TizenBrew.")));
     }
     return box;
   }
@@ -3908,8 +4367,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     };
     push(scr);
   }
-  var ENGINES = [["auto", "Automatisk"], ["native", "TV:ns inbyggda"], ["hlsjs", "HLS.js"], ["mpegts", "mpegts.js"]];
-  var AUTOPLAY = [["preview", "F\xF6rhandsvisning"], ["fullscreen", "Helsk\xE4rm"], ["off", "Ingen"]];
+  var ENGINES = [["auto", t("Automatic")], ["native", t("TV built-in")], ["hlsjs", "HLS.js"], ["mpegts", "mpegts.js"]];
+  var AUTOPLAY = [["preview", t("Preview")], ["fullscreen", t("Full screen")], ["off", t("None")]];
   function labelOf(arr, v) {
     for (var i = 0; i < arr.length; i++) if (arr[i][0] === v) return arr[i][1];
     return arr[0][1];
@@ -3927,13 +4386,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       save();
       if (after) after();
       return "";
-    }, "Inst\xE4llningar"));
+    }, t("Settings")));
   }
   function epgStatusText() {
-    if (epg.state === "loading") return "Laddar\u2026" + (epg.info && epg.info.bytes ? " (" + Math.round(epg.info.bytes / 1048576) + " MB)" : "");
-    if (epg.state === "ready") return epg.info && epg.info.programmes ? epg.info.programmes + " program" : "Klar";
-    if (epg.state === "error") return "Fel: " + epg.error;
-    if (epg.state === "none") return "Ingen k\xE4lla";
+    if (epg.state === "loading") return t("Loading\u2026") + (epg.info && epg.info.bytes ? " (" + Math.round(epg.info.bytes / 1048576) + " MB)" : "");
+    if (epg.state === "ready") return epg.info && epg.info.programmes ? t("{n} programmes", {
+      n: epg.info.programmes
+    }) : t("Ready");
+    if (epg.state === "error") return t("Error: {error}", {
+      error: epg.error
+    });
+    if (epg.state === "none") return t("No source");
     return "\u2013";
   }
   function findGroup(orig) {
@@ -3947,66 +4410,77 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var values = {
       name: g.name
     };
-    push(formScreen("Byt namn p\xE5 grupp", [{
+    push(formScreen(t("Rename group"), [{
       key: "name",
-      label: "Nytt namn",
+      label: t("New name"),
       type: "text",
       placeholder: orig,
-      help: "Originalnamn: " + orig + ". L\xE4mna tomt f\xF6r att \xE5terg\xE5 till originalnamnet."
+      help: t("Original name: {name}. Leave empty to go back to the original name.", {
+        name: orig
+      })
     }], values, function (v) {
       renameGroup(orig, v.name);
-      toast("Gruppen heter nu " + (v.name || orig));
+      toast(t("The group is now called {name}", {
+        name: v.name || orig
+      }));
       return "";
-    }, "Redigera grupper"));
+    }, t("Edit groups")));
   }
   function channelEditor(orig) {
-    push(menuScreen("Kanaler i " + ((findGroup(orig) || {}).name || orig), function () {
+    push(menuScreen(t("Channels in {group}", {
+      group: (findGroup(orig) || {}).name || orig
+    }), function () {
       var g = findGroup(orig);
       if (!g) return [];
       var items = [{
         type: "head",
-        label: g.channels.length + " av " + g.all.length + " kanaler visas"
+        label: t("{n} of {total} channels shown", {
+          n: g.channels.length,
+          total: g.all.length
+        })
       }];
       g.all.forEach(function (c) {
         items.push({
           label: (settings.showNumbers ? c.num + "   " : "") + c.name,
           value: function value() {
-            return isHiddenChannel(c) ? "Borttagen" : "Visas";
+            return isHiddenChannel(c) ? t("Removed") : t("Shown");
           },
-          help: "OK f\xF6r att ta bort kanalen fr\xE5n gruppen eller l\xE4gga tillbaka den.",
+          help: t("OK to remove the channel from the group or put it back."),
           action: function action() {
             setChannelHidden(c, !isHiddenChannel(c));
           }
         });
       });
       return items;
-    }, "Redigera grupper"));
+    }, t("Edit groups")));
   }
   function groupMenu(orig, onMove) {
     var g = findGroup(orig);
     if (!g) return;
     var items = [{
-      label: "Byt namn",
+      label: t("Rename"),
       action: function action() {
         renameGroupForm(orig);
       }
     }, {
-      label: "Ta bort eller l\xE4gg tillbaka kanaler",
+      label: t("Remove or restore channels"),
       action: function action() {
         channelEditor(orig);
       }
     }, onMove && {
-      label: "Flytta gruppen",
+      label: t("Move group"),
       action: onMove
     }, {
-      label: g.hidden ? "Visa gruppen igen" : "D\xF6lj gruppen",
+      label: g.hidden ? t("Show group again") : t("Hide group"),
       danger: !g.hidden,
       action: function action() {
         setGroupHidden(orig, !g.hidden);
       }
     }];
     if (g.name !== orig) items.splice(1, 0, {
-      label: "\xC5terst\xE4ll originalnamnet (" + orig + ")",
+      label: t("Restore original name ({name})", {
+        name: orig
+      }),
       action: function action() {
         renameGroup(orig, "");
       }
@@ -4015,8 +4489,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   }
   function openGroupEditor(startOrig, startMoving) {
     var root = el("div", "screen");
-    root.appendChild(el("div", "crumb", "Inst\xE4llningar"));
-    root.appendChild(el("h1", "", "Redigera grupper"));
+    root.appendChild(el("div", "crumb", t("Settings")));
+    root.appendChild(el("h1", "", t("Edit groups")));
     var help = el("div", "mhelp");
     root.appendChild(help);
     var moving = startMoving ? startOrig : null;
@@ -4041,7 +4515,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }
         n.appendChild(el("div", "l ellipsis", (moving === it.orig ? "\u21C5  " : "") + it.g.name + (it.g.name !== it.orig ? "   (" + it.orig + ")" : "")));
         var hiddenCount = it.g.all.length - it.g.channels.length;
-        n.appendChild(el("div", "v", it.g.hidden ? "Dold" : it.g.channels.length + " kanaler" + (hiddenCount ? " \xB7 " + hiddenCount + " borttagna" : "")));
+        n.appendChild(el("div", "v", it.g.hidden ? t("Hidden") : t("{n} channels", {
+          n: it.g.channels.length
+        }) + (hiddenCount ? " \xB7 " + t("{n} removed", {
+          n: hiddenCount
+        }) : "")));
         return n;
       }
     });
@@ -4049,7 +4527,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     function items() {
       var out = [{
         type: "head",
-        label: "Grupper"
+        label: t("Groups")
       }];
       allGroups().forEach(function (g) {
         out.push({
@@ -4059,11 +4537,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       });
       out.push({
         type: "head",
-        label: "\xD6vrigt"
+        label: t("Other")
       });
       out.push({
         reset: true,
-        label: "\xC5terst\xE4ll ursprunglig ordning"
+        label: t("Restore original order")
       });
       return out;
     }
@@ -4074,7 +4552,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         for (var i = 0; i < its.length; i++) if (its[i].orig === focusOrig) f = i;
       }
       list.setItems(its, f);
-      help.textContent = moving ? "Flytta gruppen med upp/ner. Tryck OK eller Tillbaka n\xE4r du \xE4r klar." : "OK f\xF6r att byta namn, ta bort kanaler, flytta eller d\xF6lja gruppen. Ordningen och namnen g\xE4ller i guiden och kanallistan.";
+      help.textContent = moving ? t("Move the group with up/down. Press OK or Back when you are done.") : t("OK to rename, remove channels, move or hide the group. The order and names apply to the guide and the channel list.");
     }
     var scr = {
       el: root,
@@ -4087,13 +4565,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             var m = moving;
             moving = null;
             refresh(m);
-            toast("Ordningen har sparats");
+            toast(t("The order has been saved"));
           }
           return true;
         }
         if (k === "up") list.move(-1);else if (k === "down") list.move(1);else if (k === "chup") list.move(-8);else if (k === "chdown") list.move(8);else if (k === "ok" && cur) {
           if (cur.reset) {
-            dialog("\xC5terst\xE4ll ordningen?", "Grupperna sorteras som i spellistan. Namn och borttagna kanaler beh\xE5lls.", ["\xC5terst\xE4ll", "Avbryt"]).then(function (i) {
+            dialog(t("Restore the order?"), t("The groups are sorted as in the playlist. Names and removed channels are kept."), [t("Restore"), t("Cancel")]).then(function (i) {
               if (i === 0) {
                 resetGroupOrder();
                 refresh();
@@ -4121,10 +4599,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     push(scr);
   }
   function openSettings() {
-    push(menuScreen("Inst\xE4llningar", function () {
+    push(menuScreen(t("Settings"), function () {
       var items = [{
         type: "head",
-        label: "Spellistor"
+        label: t("Playlists")
       }];
       settings.playlists.forEach(function (def) {
         var active = settings.activeId === def.id;
@@ -4132,50 +4610,52 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           label: (active ? "\u25CF " : "\u25CB ") + def.name,
           value: function value() {
             var s = def.type === "xtream" ? "Xtream" : "M3U";
-            if (active && app.model) s += " \xB7 " + app.model.channels.length + " kanaler";
+            if (active && app.model) s += " \xB7 " + t("{n} channels", {
+              n: app.model.channels.length
+            });
             if (def.updatedAt) s += " \xB7 " + fullDate(def.updatedAt) + " " + hhmm(def.updatedAt);
             return s;
           },
-          help: active ? "Spellistan som anv\xE4nds nu. OK f\xF6r att uppdatera, redigera eller ta bort." : "OK f\xF6r att byta till den h\xE4r spellistan.",
+          help: active ? t("The playlist in use. OK to refresh, edit or delete.") : t("OK to switch to this playlist."),
           action: function action() {
             playlistMenu(def);
           }
         });
       });
       items.push({
-        label: "+ L\xE4gg till spellista",
+        label: "+ " + t("Add playlist"),
         action: function action() {
           openPlaylistForm(null);
         },
-        help: "M3U-l\xE4nk eller Xtream Codes-konto."
+        help: t("M3U link or Xtream Codes account.")
       });
       items.push({
-        label: "+ L\xE4gg till fr\xE5n mobilen",
+        label: "+ " + t("Add from your phone"),
         action: phoneDialog,
-        help: "Visar en QR-kod. Fyll i uppgifterna p\xE5 mobilen i st\xE4llet f\xF6r med fj\xE4rrkontrollen."
+        help: t("Shows a QR code. Fill in the details on your phone instead of with the remote.")
       });
       items.push({
         type: "head",
-        label: "Programguide (EPG)"
+        label: t("TV guide (EPG)")
       });
       items.push({
-        label: "Status",
+        label: t("Status"),
         value: epgStatusText,
-        help: "OK f\xF6r att ladda om programguiden nu.",
+        help: t("OK to reload the TV guide now."),
         action: function action() {
           if (app.model) {
             loadEpg(app.model, true);
-            toast("Programguiden laddas om");
+            toast(t("Reloading the TV guide"));
           }
         }
       });
       items.push({
-        label: "Tidsf\xF6rskjutning",
+        label: t("Time shift"),
         arrows: true,
         value: function value() {
           return (settings.epgOffset > 0 ? "+" : "") + settings.epgOffset + " h";
         },
-        help: "Om programtiderna inte st\xE4mmer med verkligheten kan du flytta dem h\xE4r.",
+        help: t("If the programme times are wrong, you can shift them here."),
         action: function action(d) {
           settings.epgOffset = Math.max(-12, Math.min(12, settings.epgOffset + (d || 1)));
           save();
@@ -4183,12 +4663,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }
       });
       items.push({
-        label: "Dagar fram\xE5t",
+        label: t("Days ahead"),
         arrows: true,
         value: function value() {
-          return settings.epgDays + (settings.epgDays === 1 ? " dag" : " dagar");
+          return settings.epgDays === 1 ? t("1 day") : t("{n} days", {
+            n: settings.epgDays
+          });
         },
-        help: "Fler dagar tar mer minne p\xE5 TV:n. B\xF6rja med 2.",
+        help: t("More days use more memory on the TV. Start with 2."),
         action: function action(d) {
           settings.epgDays = Math.max(1, Math.min(7, settings.epgDays + (d || 1)));
           save();
@@ -4196,15 +4678,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       });
       items.push({
         type: "head",
-        label: "Uppspelning"
+        label: t("Playback")
       });
       items.push({
-        label: "Spelarmotor",
+        label: t("Player engine"),
         arrows: true,
         value: function value() {
           return labelOf(ENGINES, settings.engine);
         },
-        help: "Automatisk provar TV:ns inbyggda spelare f\xF6rst och byter till HLS.js eller mpegts.js om kanalen inte startar.",
+        help: t("Automatic tries the TV\u2019s built-in player first and switches to HLS.js or mpegts.js if the channel does not start."),
         action: function action(d) {
           settings.engine = cycle(ENGINES.map(function (e) {
             return e[0];
@@ -4213,24 +4695,24 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }
       });
       items.push({
-        label: "Xtream-format",
+        label: t("Xtream format"),
         arrows: true,
         value: function value() {
           return settings.xtreamFormat === "ts" ? "MPEG-TS (.ts)" : "HLS (.m3u8)";
         },
-        help: "HLS fungerar b\xE4st med TV:ns inbyggda spelare. Prova MPEG-TS om din leverant\xF6r inte st\xF6der HLS.",
+        help: t("HLS works best with the TV\u2019s built-in player. Try MPEG-TS if your provider does not support HLS."),
         action: function action() {
           settings.xtreamFormat = settings.xtreamFormat === "ts" ? "m3u8" : "ts";
           save();
         }
       });
       items.push({
-        label: "Vid start",
+        label: t("On start"),
         arrows: true,
         value: function value() {
           return labelOf(AUTOPLAY, settings.autoplay);
         },
-        help: "Vad som h\xE4nder med senast sedda kanal n\xE4r appen startar.",
+        help: t("What happens with the last watched channel when the app starts."),
         action: function action(d) {
           settings.autoplay = cycle(AUTOPLAY.map(function (e) {
             return e[0];
@@ -4241,24 +4723,39 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       items.push({
         label: "User-Agent",
         value: function value() {
-          return settings.ua || "Standard";
+          return settings.ua || t("Default");
         },
-        help: "Vissa leverant\xF6rer kr\xE4ver en viss User-Agent. Anv\xE4nds n\xE4r str\xF6mmar och spellistor h\xE4mtas via tj\xE4nsten.",
+        help: t("Some providers require a specific User-Agent. Used when streams and playlists are loaded through the service."),
         action: function action() {
-          textSetting("User-Agent", "ua", "L\xE4mna tomt f\xF6r standard.", function () {
+          textSetting("User-Agent", "ua", t("Leave empty for the default."), function () {
             net.ua = settings.ua;
           });
         }
       });
       items.push({
         type: "head",
-        label: "Utseende"
+        label: t("Appearance")
       });
       items.push({
-        label: "Visa kanalnummer",
+        label: t("Language"),
         arrows: true,
         value: function value() {
-          return settings.showNumbers ? "P\xE5" : "Av";
+          return labelOf(LANGUAGES, getLang());
+        },
+        help: t("The language of the app. The app restarts when you change it."),
+        action: function action(d) {
+          settings.lang = cycle(LANGUAGES.map(function (l) {
+            return l[0];
+          }), getLang(), d || 1);
+          save();
+          location.reload();
+        }
+      });
+      items.push({
+        label: t("Show channel numbers"),
+        arrows: true,
+        value: function value() {
+          return settings.showNumbers ? t("On") : t("Off");
         },
         action: function action() {
           settings.showNumbers = !settings.showNumbers;
@@ -4266,62 +4763,68 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }
       });
       items.push({
-        label: "Senast sedda",
+        label: t("Recently watched"),
         arrows: true,
         value: function value() {
-          return recentOn() ? "P\xE5" : "Av";
+          return recentOn() ? t("On") : t("Off");
         },
-        help: "Av: appen sparar inte vilka kanaler du tittar p\xE5, listan t\xF6ms och gruppen Senast sedda visas inte.",
+        help: t("Off: the app does not save which channels you watch, the list is cleared and the Recently watched group is not shown."),
         action: function action() {
           if (recentOn()) {
-            dialog("St\xE4ng av Senast sedda?", "Listan t\xF6ms och inga kanaler sparas f\xF6rr\xE4n du s\xE4tter p\xE5 det igen.", ["St\xE4ng av", "Avbryt"]).then(function (i) {
+            dialog(t("Turn off Recently watched?"), t("The list is cleared and no channels are saved until you turn it on again."), [t("Turn off"), t("Cancel")]).then(function (i) {
               if (i === 0) setRecentEnabled(false);
             });
           } else setRecentEnabled(true);
         }
       });
       if (app.model && recentOn()) items.push({
-        label: "Rensa senast sedda",
+        label: t("Clear recently watched"),
         value: function value() {
-          return listFor(settings.recent, app.def.id).length + " kanaler";
+          return t("{n} channels", {
+            n: listFor(settings.recent, app.def.id).length
+          });
         },
-        help: "T\xF6mmer listan Senast sedda f\xF6r den h\xE4r spellistan. Favoriterna p\xE5verkas inte.",
+        help: t("Empties the Recently watched list for this playlist. Favorites are not affected."),
         action: function action() {
-          dialog("Rensa senast sedda?", "Favoriterna p\xE5verkas inte.", ["Rensa", "Avbryt"]).then(function (i) {
+          dialog(t("Clear recently watched?"), t("Favorites are not affected."), [t("Clear"), t("Cancel")]).then(function (i) {
             if (i === 0) clearRecent();
           });
         }
       });
       if (app.model) items.push({
-        label: "Redigera grupper",
+        label: t("Edit groups"),
         value: function value() {
-          return allGroups().length + " grupper";
+          return t("{n} groups", {
+            n: allGroups().length
+          });
         },
         action: function action() {
           openGroupEditor();
         },
-        help: "Byt namn p\xE5 grupper, \xE4ndra ordningen, d\xF6lj grupper och ta bort kanaler fr\xE5n en grupp."
+        help: t("Rename groups, change their order, hide groups and remove channels from a group.")
       });
       items.push({
         type: "head",
-        label: "Om"
+        label: t("About")
       });
       items.push({
         label: "Luma IPTV",
         value: function value() {
-          return "version 0.1.3";
+          return "version 0.2.0";
         },
-        help: "Gratis IPTV-spelare f\xF6r TizenBrew. Appen inneh\xE5ller inga kanaler \u2013 du anv\xE4nder din egen spellista."
+        help: t("Free IPTV player for TizenBrew. The app contains no channels \u2013 you use your own playlist.")
       });
       items.push({
-        label: "Tj\xE4nst p\xE5 TV:n",
+        label: t("Service on the TV"),
         value: function value() {
-          return net.service ? "Ig\xE5ng (v" + (net.info && net.info.version) + ")" : "Inte ig\xE5ng";
+          return net.service ? t("Running (v{v})", {
+            v: net.info && net.info.version
+          }) : t("Not running");
         },
-        help: "Tj\xE4nsten h\xE4mtar spellistor och EPG \xE5t appen och g\xF6r mobilsidan m\xF6jlig. Om den inte \xE4r ig\xE5ng: starta om appen fr\xE5n TizenBrew."
+        help: t("The service loads playlists and EPG for the app and makes the phone page possible. If it is not running: restart the app from TizenBrew.")
       });
       if (lanUrl()) items.push({
-        label: "Mobilsida",
+        label: t("Phone page"),
         value: function value() {
           return lanUrl();
         }
@@ -4331,11 +4834,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   }
   function openSearch() {
     var root = el("div", "screen search");
-    root.appendChild(el("h1", "", "S\xF6k kanal"));
+    root.appendChild(el("h1", "", t("Search channel")));
     var sbox = el("div", "sbox focus");
     var input = document.createElement("input");
     input.type = "text";
-    input.placeholder = "Skriv kanalnamn\u2026";
+    input.setAttribute("dir", "auto");
+    input.placeholder = t("Type a channel name\u2026");
     input.setAttribute("autocomplete", "off");
     sbox.appendChild(input);
     root.appendChild(sbox);
@@ -4354,7 +4858,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         var txt = el("div", "txt");
         txt.appendChild(el("div", "n ellipsis", c.name));
         var nn = nowNext(c);
-        txt.appendChild(el("div", "p ellipsis", (nn.now ? hhmm(nn.now[0]) + "  " + nn.now[2] + "   \xB7   " : "") + c.group));
+        txt.appendChild(el("div", "p ellipsis", (nn.now ? hhmm(nn.now[0]) + "  " + nn.now[2] + "   \xB7   " : "") + displayGroup(c.group)));
         n.appendChild(txt);
         return n;
       }
@@ -4365,7 +4869,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     function update() {
       var res = search(input.value);
       list.setItems(res, 0);
-      count.textContent = input.value ? res.length + (res.length >= 200 ? "+" : "") + " tr\xE4ffar" : "";
+      count.textContent = input.value ? t("{n} results", {
+        n: res.length + (res.length >= 200 ? "+" : "")
+      }) : "";
     }
     input.addEventListener("input", update);
     input.addEventListener("keydown", function (e) {
@@ -4430,7 +4936,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var brand = el("div", "brand");
     brand.innerHTML = "Luma <span>IPTV</span>";
     root.appendChild(brand);
-    root.appendChild(el("div", "sub", "Gratis IPTV-spelare f\xF6r din Samsung-TV. L\xE4gg till din egen spellista f\xF6r att komma ig\xE5ng \u2013 appen inneh\xE5ller inga kanaler."));
+    root.appendChild(el("div", "sub", t("Free IPTV player for your Samsung TV. Add your own playlist to get started \u2013 the app contains no channels.")));
     var err = el("div", "err");
     root.appendChild(err);
     var boxEl = phoneBox();
@@ -4454,15 +4960,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         var items = [];
         var def = app.def;
         if (app.loadError && def) {
-          err.textContent = "Spellistan \u201D" + def.name + "\u201D kunde inte laddas: " + app.loadError;
+          err.textContent = t("The playlist \u201C{name}\u201D could not be loaded: {error}", {
+            name: def.name,
+            error: app.loadError
+          });
           items.push({
-            label: "F\xF6rs\xF6k igen",
+            label: t("Try again"),
             action: function action() {
               app.nav.reload(true);
             }
           });
           items.push({
-            label: "Redigera spellistan",
+            label: t("Edit the playlist"),
             action: function action() {
               openPlaylistForm(def);
             }
@@ -4471,19 +4980,19 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           err.textContent = "";
         }
         items.push({
-          label: "L\xE4gg till M3U-l\xE4nk",
+          label: t("Add M3U link"),
           action: function action() {
             openPlaylistForm(null, "m3u");
           }
         });
         items.push({
-          label: "L\xE4gg till Xtream Codes",
+          label: t("Add Xtream Codes"),
           action: function action() {
             openPlaylistForm(null, "xtream");
           }
         });
         if (settings.playlists.length) items.push({
-          label: "Inst\xE4llningar",
+          label: t("Settings"),
           action: openSettings
         });
         list.setItems(items, 0);
@@ -4515,8 +5024,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   var TL_W = 1480;
   var PPM = TL_W / WIN;
   var HALF = 30 * 6e4;
-  function floorHalf(t) {
-    return Math.floor(t / HALF) * HALF;
+  function floorHalf(t2) {
+    return Math.floor(t2 / HALF) * HALF;
   }
   function createGuide() {
     var root = el("div", "guide");
@@ -4528,7 +5037,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var rowsEl = el("div", "g-rows");
     var emptyEl = el("div", "g-empty");
     var hints = el("div", "hints");
-    hints.innerHTML = '<span><i class="k-ok">OK</i>Spela \xB7 OK igen = helsk\xE4rm</span><span><i class="k-red"></i>Favorit</span><span><i class="k-green"></i>S\xF6k</span><span><i class="k-yellow"></i>Grupper</span><span><i class="k-blue"></i>Inst\xE4llningar</span><span><i class="k-ok">H\xE5ll OK</i>Kanalmeny</span>';
+    [["k-ok", t("OK"), t("Play \xB7 OK again = full screen")], ["k-red", "", t("Favorite")], ["k-green", "", t("Search")], ["k-yellow", "", t("Groups")], ["k-blue", "", t("Settings")], ["k-ok", t("Hold OK"), t("Channel menu")]].forEach(function (h) {
+      var sp = el("span");
+      sp.appendChild(el("i", h[0], h[1]));
+      sp.appendChild(document.createTextNode(h[2]));
+      hints.appendChild(sp);
+    });
     [clock, epgState, info, timebar, rowsEl, emptyEl, hints].forEach(function (n) {
       root.appendChild(n);
     });
@@ -4549,9 +5063,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     function focusedChannel() {
       return g.list[g.row] || null;
     }
-    function progAt(list, t) {
+    function progAt(list, t2) {
       if (!list) return null;
-      for (var i = 0; i < list.length; i++) if (list[i][0] <= t && list[i][1] > t) return list[i];
+      for (var i = 0; i < list.length; i++) if (list[i][0] <= t2 && list[i][1] > t2) return list[i];
       return null;
     }
     function resetTime() {
@@ -4591,7 +5105,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       clock.appendChild(el("b", "", hhmm(now)));
       clock.appendChild(document.createTextNode(dayLabel(now)));
       var s = "";
-      if (epg.state === "loading") s = "Laddar programguide\u2026";else if (epg.state === "error") s = "Programguide: " + epg.error;else if (epg.state === "none") s = "Ingen programguide (l\xE4gg till EPG-adress i inst\xE4llningar)";
+      if (epg.state === "loading") s = t("Loading TV guide\u2026");else if (epg.state === "error") s = t("TV guide: {error}", {
+        error: epg.error
+      });else if (epg.state === "none") s = t("No TV guide (add an EPG URL in settings)");
       epgState.textContent = s;
     }
     function renderInfo() {
@@ -4607,11 +5123,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var p = progAt(list, g.focusTime);
       var now = Date.now();
       if (p) {
-        info.appendChild(el("div", "g-title ellipsis", p[2] || "Utan titel"));
+        info.appendChild(el("div", "g-title ellipsis", p[2] || t("Untitled")));
         var meta = el("div", "g-meta");
         var live = p[0] <= now && p[1] > now;
-        if (live) meta.appendChild(el("span", "live", "NU"));
-        meta.appendChild(document.createTextNode(hhmm(p[0]) + " \u2013 " + hhmm(p[1]) + "   \xB7   " + Math.round((p[1] - p[0]) / 6e4) + " min   \xB7   " + dayLabel(p[0]) + (p[4] ? "   \xB7   " + p[4] : "")));
+        if (live) meta.appendChild(el("span", "live", t("NOW")));
+        meta.appendChild(document.createTextNode(hhmm(p[0]) + " \u2013 " + hhmm(p[1]) + "   \xB7   " + t("{n} min", {
+          n: Math.round((p[1] - p[0]) / 6e4)
+        }) + "   \xB7   " + dayLabel(p[0]) + (p[4] ? "   \xB7   " + p[4] : "")));
         info.appendChild(meta);
         if (live) {
           var bar = el("div", "g-prog");
@@ -4623,16 +5141,16 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         if (p[3]) info.appendChild(el("div", "g-desc", p[3]));
       } else {
         info.appendChild(el("div", "g-title ellipsis", c.name));
-        info.appendChild(el("div", "g-meta", list ? "Ingen programinformation" : epg.state === "ready" || epg.state === "loading" ? "H\xE4mtar programinformation\u2026" : c.group));
+        info.appendChild(el("div", "g-meta", list ? t("No programme information") : epg.state === "ready" || epg.state === "loading" ? t("Loading programme information\u2026") : displayGroup(c.group)));
       }
     }
     function renderTimebar() {
       clear(timebar);
       var gn = el("div", "g-groupname ellipsis", groupName(app.groupKey) + "  (" + g.list.length + ")");
       timebar.appendChild(gn);
-      for (var t = g.winStart; t < g.winStart + WIN; t += HALF) {
-        var tick = el("div", "g-tick", hhmm(t));
-        tick.style.left = 400 + Math.round((t - g.winStart) * PPM) + "px";
+      for (var t2 = g.winStart; t2 < g.winStart + WIN; t2 += HALF) {
+        var tick = el("div", "g-tick", hhmm(t2));
+        tick.style.left = 400 + Math.round((t2 - g.winStart) * PPM) + "px";
         timebar.appendChild(tick);
       }
       timebar.appendChild(el("div", "g-day", dayLabel(g.winStart)));
@@ -4695,7 +5213,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
       if (!g.list.length) {
         emptyEl.style.display = "block";
-        emptyEl.textContent = app.groupKey === "fav" ? "Inga favoriter \xE4n. Markera en kanal och tryck p\xE5 den r\xF6da knappen." : app.groupKey === "recent" ? "Du har inte tittat p\xE5 n\xE5gra kanaler \xE4n." : "Gruppen \xE4r tom.";
+        emptyEl.textContent = app.groupKey === "fav" ? t("No favorites yet. Select a channel and press the red button.") : app.groupKey === "recent" ? t("You have not watched any channels yet.") : t("This group is empty.");
       } else {
         emptyEl.style.display = "none";
       }
@@ -4712,7 +5230,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       if (g.groupsPanel) return;
       var panel = el("div", "panel");
       panel.style.width = "560px";
-      panel.appendChild(el("h2", "", "Grupper"));
+      panel.appendChild(el("h2", "", t("Groups")));
       var special = specialGroups();
       special[special.length - 1].sep = true;
       var items = special.concat(visibleGroups().map(function (x) {
@@ -4761,8 +5279,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       } else if (k === "longok" || k === "red") {
         var _it = list.current();
         if (_it.key === "recent") {
-          menuDialog("Senast sedda", [{
-            label: "Rensa listan",
+          menuDialog(t("Recently watched"), [{
+            label: t("Clear the list"),
             danger: true,
             action: function action() {
               clearRecent();
@@ -4789,34 +5307,40 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       if (!c) return;
       var gname = displayGroup(c.group);
       menuDialog(c.name, [{
-        label: "Spela i helsk\xE4rm",
+        label: t("Play in full screen"),
         action: function action() {
           playChannel(c);
           app.nav.openFullscreen();
         }
       }, {
-        label: isFav(c) ? "Ta bort fr\xE5n favoriter" : "L\xE4gg till i favoriter",
+        label: isFav(c) ? t("Remove from favorites") : t("Add to favorites"),
         action: function action() {
           toggleFav(c);
         }
       }, {
-        label: "Ta bort fr\xE5n gruppen \u201D" + gname + "\u201D",
+        label: t("Remove from group \u201C{group}\u201D", {
+          group: gname
+        }),
         danger: true,
         action: function action() {
           setChannelHidden(c, true);
           syncList();
           render();
-          toast("Kanalen \xE4r borttagen. L\xE4gg tillbaka den under Inst\xE4llningar \u2192 Redigera grupper.", 5e3);
+          toast(t("The channel was removed. Put it back under Settings \u2192 Edit groups."), 5e3);
         }
       }, app.groupKey !== "g:" + c.group && {
-        label: "G\xE5 till gruppen \u201D" + gname + "\u201D",
+        label: t("Go to group \u201C{group}\u201D", {
+          group: gname
+        }),
         action: function action() {
           setGroup("g:" + c.group);
           syncList(c.uid);
           render();
         }
       }, {
-        label: "Redigera gruppen \u201D" + gname + "\u201D\u2026",
+        label: t("Edit group \u201C{group}\u201D\u2026", {
+          group: gname
+        }),
         action: function action() {
           groupMenu(c.group, function () {
             openGroupEditor(c.group, true);
@@ -4869,7 +5393,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     function numberKey(d) {
       g.numBuf = (g.numBuf + d).slice(-4);
       clearTimeout(g.numTimer);
-      epgState.textContent = "Kanal: " + g.numBuf;
+      epgState.textContent = t("Channel: {n}", {
+        n: g.numBuf
+      });
       g.numTimer = setTimeout(function () {
         var num = parseInt(g.numBuf, 10);
         g.numBuf = "";
@@ -4997,7 +5523,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var root = el("div", "full");
     var banner = el("div", "banner");
     var numEl = el("div", "numentry");
-    var pauseEl = el("div", "pausebadge", "\u275A\u275A  Pausad");
+    var pauseEl = el("div", "pausebadge", "\u275A\u275A  " + t("Paused"));
     root.appendChild(banner);
     root.appendChild(numEl);
     root.appendChild(pauseEl);
@@ -5025,7 +5551,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       if (nn.now) {
         var p = nn.now;
         main.appendChild(el("div", "b-title ellipsis", p[2]));
-        main.appendChild(el("div", "b-time", hhmm(p[0]) + " \u2013 " + hhmm(p[1]) + "   \xB7   " + Math.max(0, Math.round((p[1] - now) / 6e4)) + " min kvar"));
+        main.appendChild(el("div", "b-time", hhmm(p[0]) + " \u2013 " + hhmm(p[1]) + "   \xB7   " + t("{n} min left", {
+          n: Math.max(0, Math.round((p[1] - now) / 6e4))
+        })));
         var bar = el("div", "b-prog");
         var fill = el("div");
         fill.style.width = Math.round(100 * (now - p[0]) / (p[1] - p[0])) + "%";
@@ -5033,9 +5561,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         main.appendChild(bar);
         if (f.bannerLong && p[3]) main.appendChild(el("div", "b-desc", p[3]));
       } else {
-        main.appendChild(el("div", "b-title ellipsis", nn.loaded ? "Ingen programinformation" : c.group));
+        main.appendChild(el("div", "b-title ellipsis", nn.loaded ? t("No programme information") : displayGroup(c.group)));
       }
-      if (nn.next) main.appendChild(el("div", "b-next ellipsis", "Sedan  " + hhmm(nn.next[0]) + "   " + nn.next[2]));
+      if (nn.next) main.appendChild(el("div", "b-next ellipsis", t("Next") + "  " + hhmm(nn.next[0]) + "   " + nn.next[2]));
       row.appendChild(main);
       row.appendChild(el("div", "b-clock", hhmm(now)));
       banner.appendChild(row);
@@ -5114,7 +5642,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
       L.hdr.innerHTML = "";
       L.hdr.appendChild(document.createTextNode(groupName(key) + "  "));
-      L.hdr.appendChild(el("span", "", "\u25C0 \u25B6 byt grupp"));
+      L.hdr.appendChild(el("span", "", "\u25C0 \u25B6 " + t("switch group")));
       L.list.setItems(chs, idx);
     }
     function closeList() {
@@ -5269,9 +5797,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
     var x = (window.innerWidth - 1920 * s) / 2;
     var y = (window.innerHeight - 1080 * s) / 2;
-    var t = "translate(" + x + "px," + y + "px) scale(" + s + ")";
-    stage.style.webkitTransform = t;
-    stage.style.transform = t;
+    var t2 = "translate(" + x + "px," + y + "px) scale(" + s + ")";
+    stage.style.webkitTransform = t2;
+    stage.style.transform = t2;
   }
   function setVideoMode(mode) {
     $("#stage").className = "vmode-" + mode;
@@ -5308,7 +5836,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             resetStack();
             stopPlayback();
             guide = null;
-            ld = push(loadingScreen(force ? "Uppdaterar spellistan\u2026" : "Laddar spellistan\u2026"));
+            ld = push(loadingScreen(force ? t("Updating playlist\u2026") : t("Loading playlist\u2026")));
             _context0.n = 1;
             return loadActive(force);
           case 1:
@@ -5347,14 +5875,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     push(full);
   }
   function exit() {
-    dialog("Avsluta Luma IPTV?", "", ["Avsluta", "Avbryt"]).then(function (i) {
+    dialog(t("Exit Luma IPTV?"), "", [t("Exit"), t("Cancel")]).then(function (i) {
       if (i !== 0) return;
       stopPlayback();
       try {
         window.tizen.application.getCurrentApplication().exit();
         return;
       } catch (e) {}
-      if (window.history.length > 1) window.history.back();else toast("Tryck p\xE5 EXIT eller HOME p\xE5 fj\xE4rrkontrollen");
+      if (window.history.length > 1) window.history.back();else toast(t("Press EXIT or HOME on the remote"));
     });
   }
   app.nav = {
@@ -5419,7 +5947,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         last = addPlaylist(it, true);
       });
       save();
-      toast("Spellista mottagen fr\xE5n mobilen: " + last.name, 4e3);
+      toast(t("Playlist received from your phone: {name}", {
+        name: last.name
+      }), 4e3);
       reload(true);
     }, function () {
       inboxBusy = false;
@@ -5444,6 +5974,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return _regenerator().w(function (_context1) {
         while (1) switch (_context1.n) {
           case 0:
+            setLang(settings.lang || "en");
             fit();
             window.addEventListener("resize", fit);
             document.addEventListener("keydown", onKeyDown, true);
@@ -5451,7 +5982,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             app.player = new Player($("#video"));
             app.player.on(updateVStatus);
             net.ua = settings.ua || "";
-            ld = push(loadingScreen("Startar\u2026"));
+            ld = push(loadingScreen(t("Starting\u2026")));
             _context1.n = 1;
             return detectService(settings.playlists.length ? 6e3 : 4e3);
           case 1:

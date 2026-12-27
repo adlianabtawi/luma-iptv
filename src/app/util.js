@@ -1,4 +1,5 @@
-// Små hjälpfunktioner. Skrivet för att fungera i gamla Tizen-webbläsare (Chromium 47+).
+// Small helpers. Written to work in old Tizen browsers (Chromium 47+).
+import { t, dayName, monthName } from './i18n';
 
 export function $(sel, root) { return (root || document).querySelector(sel); }
 
@@ -20,8 +21,6 @@ export function hhmm(ms) {
   return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
 }
 
-const DAYS = ['sön', 'mån', 'tis', 'ons', 'tor', 'fre', 'lör'];
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 
 export function dayLabel(ms) {
   const d = new Date(ms);
@@ -29,15 +28,15 @@ export function dayLabel(ms) {
   const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const d0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const diff = Math.round((d0 - t0) / 86400000);
-  if (diff === 0) return 'Idag';
-  if (diff === 1) return 'Imorgon';
-  if (diff === -1) return 'Igår';
-  return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+  if (diff === 0) return t('Today');
+  if (diff === 1) return t('Tomorrow');
+  if (diff === -1) return t('Yesterday');
+  return dayName(d.getDay()) + ' ' + d.getDate() + ' ' + monthName(d.getMonth());
 }
 
 export function fullDate(ms) {
   const d = new Date(ms);
-  return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+  return dayName(d.getDay()) + ' ' + d.getDate() + ' ' + monthName(d.getMonth());
 }
 
 export function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -74,7 +73,7 @@ export function loadScript(src) {
     const s = document.createElement('script');
     s.src = src;
     s.onload = function () { resolve(); };
-    s.onerror = function () { reject(new Error('Kunde inte ladda ' + src)); };
+    s.onerror = function () { reject(new Error(t('Could not load {file}', { file: src }))); };
     document.head.appendChild(s);
   });
 }

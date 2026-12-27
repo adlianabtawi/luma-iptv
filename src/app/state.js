@@ -1,41 +1,42 @@
-// Gemensamt tillstånd och logik som alla vyer använder.
+// Shared state and logic used by all views.
+import { t } from './i18n';
 import { settings, save, activePlaylist, listFor } from './storage';
 import { fetchPlaylist, buildModel, streamUrl } from './playlists';
 import { loadEpg } from './epg';
 import { fold, toast } from './util';
 
 export const app = {
-  def: null, // aktiv spellistdefinition
+  def: null, // active playlist definition
   model: null, // { channels, groups, byUid, epgUrls }
   player: null,
-  playing: null, // kanal som spelas
+  playing: null, // channel being played
   prevPlaying: null,
   groupKey: 'all',
   loading: false,
   loadError: '',
-  nav: {}, // fylls i av main.js: showGuide, openFullscreen, ...
+  nav: {}, // filled in by main.js: showGuide, openFullscreen, ...
   listeners: []
 };
 
 export function onChange(fn) { app.listeners.push(fn); }
 export function changed(what) { invalidate(); for (let i = 0; i < app.listeners.length; i++) app.listeners[i](what); }
 
-// ---------------------------------------------------------------- Grupper
+// ---------------------------------------------------------------- Groups
 export function specialGroups() {
   const pid = app.def ? app.def.id : '';
   const favs = listFor(settings.favorites, pid);
   const rec = listFor(settings.recent, pid);
   const out = [
-    { key: 'all', name: 'Alla kanaler', count: app.model ? channelsIn('all').length : 0 },
-    { key: 'fav', name: 'Favoriter', count: favs.length }
+    { key: 'all', name: t('All channels'), count: app.model ? channelsIn('all').length : 0 },
+    { key: 'fav', name: t('Favorites'), count: favs.length }
   ];
-  if (recentOn()) out.push({ key: 'recent', name: 'Senast sedda', count: rec.length });
+  if (recentOn()) out.push({ key: 'recent', name: t('Recently watched'), count: rec.length });
   return out;
 }
 
 export function recentOn() { return settings.recentEnabled !== false; }
 
-// Stäng av eller sätt på Senast sedda. Avstängt: listan töms och inget sparas.
+// Turn Recently watched off or on. Off: the list is cleared and nothing is saved.
 export function setRecentEnabled(on) {
   settings.recentEnabled = !!on;
   if (!on) {
@@ -47,8 +48,8 @@ export function setRecentEnabled(on) {
   changed('group');
 }
 
-// ---------------------------------------------------------------- Egna ändringar av grupper
-// settings.groupEdits[pid] = { order: [orginalnamn], rename: {orginalnamn: nyttNamn}, hiddenCh: [uid] }
+// ---------------------------------------------------------------- User edits to groups
+// settings.groupEdits[pid] = { order: [originalName], rename: {originalName: newName}, hiddenCh: [uid] }
 export function edits() {
   const pid = app.def ? app.def.id : '';
   let e = settings.groupEdits[pid];
@@ -59,7 +60,7 @@ export function edits() {
   return e;
 }
 
-let cache = null; // byggs om när något ändras
+let cache = null; // rebuilt when anything changes
 function invalidate() { cache = null; }
 
 function build() {
@@ -74,7 +75,7 @@ function build() {
     return {
       key: g.key,
       orig: g.name,
-      name: e.rename[g.name] || g.name,
+      name: displayGroup(g.name),
       hidden: hiddenG.indexOf(g.name) >= 0,
       all: g.channels,
       channels: g.channels.filter(function (c) { return !hiddenCh[c.uid]; }),
@@ -91,7 +92,7 @@ function build() {
   return cache;
 }
 
-// Alla grupper i användarens ordning, även dolda (för redigering)
+// All groups in the user's order, hidden ones too (for editing)
 export function allGroups() { return app.model ? build().groups : []; }
 
 export function visibleGroups() { return app.model ? build().visible : []; }
@@ -99,7 +100,7 @@ export function visibleGroups() { return app.model ? build().visible : []; }
 export function isHiddenChannel(c) { return !!c && !!build().hiddenCh[c.uid]; }
 
 export function displayGroup(orig) {
-  return (app.def && edits().rename[orig]) || orig;
+  return (app.def && edits().rename[orig]) || (orig === 'Övrigt' ? t('Other') : orig);
 }
 
 export function groupName(key) {
@@ -128,7 +129,7 @@ export function renameGroup(orig, name) {
   changed('group');
 }
 
-// Flytta en grupp ett steg upp (-1) eller ner (+1) i listan
+// Move a group one step up (-1) or down (+1) in the list
 export function moveGroup(orig, dir) {
   const e = edits();
   const names = allGroups().map(function (g) { return g.orig; });
@@ -177,7 +178,7 @@ export function setGroup(key) {
   changed('group');
 }
 
-// ---------------------------------------------------------------- Favoriter
+// ---------------------------------------------------------------- Favorites
 export function isFav(c) {
   return !!c && listFor(settings.favorites, app.def.id).indexOf(c.uid) >= 0;
 }
@@ -186,7 +187,7 @@ export function toggleFav(c) {
   if (!c) return;
   const list = listFor(settings.favorites, app.def.id);
   const i = list.indexOf(c.uid);
-  if (i >= 0) { list.splice(i, 1); toast('Borttagen från favoriter: ' + c.name); } else { list.push(c.uid); toast('Tillagd i favoriter: ' + c.name); }
+  if (i >= 0) { list.splice(i, 1); toast(t('Removed from favorites: {name}', { name: c.name })); } else { list.push(c.uid); toast(t('Added to favorites: {name}', { name: c.name })); }
   save();
   changed('fav');
 }
@@ -195,13 +196,13 @@ export function clearRecent() {
   if (!app.def) return;
   settings.recent[app.def.id] = [];
   save();
-  toast('Senast sedda har rensats');
+  toast(t('Recently watched has been cleared'));
   changed('group');
 }
 
 export function hideGroup(name) { setGroupHidden(name, true); }
 
-// ---------------------------------------------------------------- Uppspelning
+// ---------------------------------------------------------------- Playback
 export function playChannel(c) {
   if (!c || !app.player) return;
   if (app.playing && app.playing.uid === c.uid && app.player.state !== 'error' && app.player.state !== 'idle') return;
@@ -227,7 +228,7 @@ export function stopPlayback() {
   changed('playing');
 }
 
-// Byt kanal uppåt/nedåt inom aktuell grupp
+// Switch channel up/down within the current group
 export function zap(dir) {
   let list = channelsIn(app.groupKey);
   if (!list.length) list = app.model ? app.model.channels : [];
@@ -266,7 +267,7 @@ export function search(q) {
   return starts.concat(contains).slice(0, 200);
 }
 
-// ---------------------------------------------------------------- Spellistor
+// ---------------------------------------------------------------- Playlists
 export async function loadActive(force) {
   const def = activePlaylist();
   app.def = def;
@@ -296,7 +297,7 @@ export async function loadActive(force) {
   save();
   changed('model');
   loadEpg(app.model, false);
-  // Uppdatera i bakgrunden om cachen är gammal
+  // Refresh in the background if the cache is old
   if (raw.stale) {
     fetchPlaylist(def, true).then(function (fresh) {
       if (app.def !== def) return;
@@ -306,7 +307,7 @@ export async function loadActive(force) {
       save();
       changed('model');
       loadEpg(app.model, false);
-    }, function () { /* behåll cachen */ });
+    }, function () { /* keep the cache */ });
   }
   return true;
 }

@@ -1,4 +1,5 @@
-// EPG-klient. Använder tjänsten på TV:n om den finns, annars tolkas XMLTV i webbläsaren.
+// EPG client. Uses the service on the TV when available, otherwise XMLTV is parsed in the browser.
+import { t } from './i18n';
 import { net, serviceJson, fetchText } from './net';
 import { EpgStore } from '../shared/epgstore';
 import { settings } from './storage';
@@ -43,7 +44,7 @@ export async function loadEpg(model, force) {
   clearTimeout(pollTimer);
   if (!model.epgUrls.length) {
     epg.state = 'none';
-    epg.error = 'Ingen EPG-källa angiven';
+    epg.error = t('No EPG source set');
     emit();
     return;
   }
@@ -73,7 +74,7 @@ export async function loadEpg(model, force) {
     }
     return;
   }
-  // Utan tjänst: tolka i webbläsaren (kräver att EPG-servern tillåter CORS)
+  // Without the service: parse in the browser (requires the EPG server to allow CORS)
   try {
     const store = new EpgStore();
     const from = Date.now() - 6 * 3600000;
@@ -88,7 +89,7 @@ export async function loadEpg(model, force) {
     store.finish();
     epg.local = store;
     epg.state = store.programmeCount ? 'ready' : 'error';
-    epg.error = store.programmeCount ? '' : 'Inga program hittades';
+    epg.error = store.programmeCount ? '' : t('No programmes found');
     epg.info = { programmes: store.programmeCount };
   } catch (e) {
     epg.state = 'error';
@@ -108,7 +109,7 @@ function handleStatus(st) {
     emit();
   } else if (st.state === 'error') {
     epg.state = 'error';
-    epg.error = st.error || 'Okänt fel';
+    epg.error = st.error || t('Unknown error');
     emit();
   } else {
     epg.state = 'loading';
@@ -121,7 +122,7 @@ function handleStatus(st) {
   }
 }
 
-// Hämtar program i omgångar för de kanaler som syns på skärmen
+// Loads programmes in batches for the channels visible on screen
 let batchTimer = null;
 let batch = [];
 
@@ -148,11 +149,11 @@ function flush() {
   });
 }
 
-// Returnerar programlista (med tidsförskjutning) eller null om den inte är hämtad än
+// Returns the programme list (with time shift), or null if it has not been loaded yet
 export function programmes(c) {
   if (!c) return null;
   if (epg.state !== 'ready') return null;
-  if (Date.now() > epg.cacheFrom + 6 * 3600000) resetCache(); // håll fönstret aktuellt
+  if (Date.now() > epg.cacheFrom + 6 * 3600000) resetCache(); // keep the window current
   const list = epg.cache[c.uid];
   if (list) {
     const off = offset();

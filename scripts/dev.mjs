@@ -1,5 +1,5 @@
-// Lokal testmiljö: serverar appen som TizenBrew gör (127.0.0.1:8081), startar tjänsten,
-// och en testserver (127.0.0.1:9000) med spellista, EPG, Xtream-API och testströmmar – utan CORS.
+// Local test environment: serves the app like TizenBrew does (127.0.0.1:8081), starts the service,
+// and a test server (127.0.0.1:9000) with a playlist, EPG, Xtream API and test streams – without CORS.
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
@@ -19,17 +19,17 @@ function serveFile(res, file) {
   });
 }
 
-// --- appen, som TizenBrew serverar den
+// --- the app, served the way TizenBrew serves it
 http.createServer(function (req, res) {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p === '/') p = '/dist/index.html';
   serveFile(res, path.join(root, p));
 }).listen(8081, '127.0.0.1');
 
-// --- tjänsten (samma fil som TizenBrew kör)
+// --- the service (the same file TizenBrew runs)
 require(path.join(root, 'dist/service.js'));
 
-// --- testdata
+// --- test data
 const GROUPS = ['Sverige', 'Sport', 'Nyheter', 'Film', 'Barn', 'Musik'];
 const STREAMS = ['hls/ch1/index.m3u8', 'hls/ch2/index.m3u8', 'hls/ch3/index.m3u8', 'ch4.ts'];
 const N = 60;
@@ -87,7 +87,7 @@ http.createServer(function (req, res) {
   if (p === '/epg.xml') { res.writeHead(200, { 'Content-Type': 'text/xml' }); return res.end(epgXml()); }
   if (p.indexOf('/logo/') === 0) { res.writeHead(200, { 'Content-Type': 'image/svg+xml' }); return res.end(logo(parseInt(p.slice(6), 10))); }
   if (p === '/redirect.m3u') { res.writeHead(302, { Location: '/playlist.m3u' }); return res.end(); }
-  // Xtream Codes-attrapp
+  // Xtream Codes mock
   if (p === '/player_api.php') {
     if (u.searchParams.get('username') !== 'test' || u.searchParams.get('password') !== 'test') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
