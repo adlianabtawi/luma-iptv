@@ -1,82 +1,86 @@
 # Luma IPTV
 
-Gratis IPTV-spelare för Samsung-TV (Tizen) som körs som en modul i **TizenBrew**. Upplägget liknar TiviMate: programguide i rutnät, förhandsvisning, snabb kanalbyte och favoriter.
+*English · [Svenska](README.sv.md)*
 
-Appen innehåller inga kanaler. Du använder din egen spellista (M3U eller Xtream Codes).
+A free IPTV player for Samsung TVs (Tizen) that runs as a **TizenBrew** module. It is laid out like TiviMate, with a grid TV guide, a live preview, fast channel switching and favorites.
 
-## Funktioner
+The app contains no channels. You use your own playlist (M3U or Xtream Codes).
 
-- **Spellistor:** M3U/M3U8-länkar och Xtream Codes (server + användarnamn + lösenord). Du kan ha flera spellistor och byta mellan dem.
-- **Lägg till från mobilen:** TV:n visar en QR-kod. Du fyller i länken på mobilen i stället för att skriva med fjärrkontrollen.
-- **Programguide (EPG):** XMLTV (`.xml` och `.xml.gz`). Den hämtas automatiskt från spellistan (`url-tvg`) eller från Xtream-servern, och du kan även ange en egen adress. Kanaler matchas på `tvg-id`, och annars på kanalnamnet.
-- **Guide i rutnät** med programdetaljer och en förhandsvisning i hörnet. Tryck OK för att spela kanalen i förhandsvisningen och OK igen för helskärm.
-- **Helskärm:** byt kanal med upp/ner eller CH+/CH−, öppna kanallistan med OK, välj kanal med siffror, och visa infobannern med nu/sedan och förloppsindikator.
-- **Grupper**, **Favoriter**, **Senast sedda** och **Sök**.
-- **Redigera grupper:** byt namn på grupper, ändra ordningen, dölj grupper och ta bort enskilda kanaler från en grupp.
-- **Uppspelning:** TV:ns inbyggda spelare används först. Om en kanal inte startar byter appen automatiskt till HLS.js eller mpegts.js.
-- Spellistan sparas på TV:n och uppdateras i bakgrunden en gång per dygn.
+> The app's interface is currently in Swedish.
 
-## Installera på TV:n
+## Features
 
-TizenBrew måste redan vara installerat (det har du om TizenTube fungerar).
+- **Playlists:** M3U/M3U8 links and Xtream Codes (server + username + password). You can add several playlists and switch between them.
+- **Add from your phone:** the TV shows a QR code, so you can enter the playlist on your phone instead of typing with the remote.
+- **TV guide (EPG):** XMLTV (`.xml` and `.xml.gz`). The guide is loaded automatically from the playlist (`url-tvg`) or the Xtream server, and you can also set your own URL. Channels are matched on `tvg-id`, or on the channel name when there is no ID.
+- **Grid guide** with programme details and a preview in the corner. Press OK to play a channel in the preview, and OK again for full screen.
+- **Full screen:** change channel with up/down or CH+/CH−, open the channel list with OK, jump to a channel by number, and show an info banner with now/next and a progress bar.
+- **Groups**, **Favorites**, **Recently watched** and **Search**.
+- **Edit groups:** rename groups, change their order, hide groups and remove individual channels from a group.
+- **Playback:** the TV's built-in player is tried first. If a channel doesn't start, the app switches to HLS.js or mpegts.js automatically.
+- The playlist is stored on the TV and refreshed in the background once a day.
 
-1. Starta TizenBrew på TV:n och tryck på den **gröna** knappen för att öppna modulhanteraren.
-2. Välj **Add GitHub module** och skriv `adlianabtawi/luma-iptv@main`.
-3. Tryck på grön knapp igen för att komma till modullistan och starta **Luma IPTV**.
+## Install on your TV
 
-Har du gjort en egen kopia (fork) av projektet skriver du `ditt-användarnamn/luma-iptv@main` i steg 2 i stället.
+TizenBrew must already be installed. If TizenTube works on your TV, it is.
 
-Ta med `@main` på slutet. Utan det kan jsDelivr, som TizenBrew hämtar modulen genom, fortsätta att lämna ut en gammal version länge. Med `@main` räcker det att starta om appen för att få senaste versionen.
+1. Open TizenBrew and press the **green** button to open the module manager.
+2. Choose **Add GitHub module** and enter `adlianabtawi/luma-iptv@main`.
+3. Press the green button again to go back to the module list, and start **Luma IPTV**.
 
-## Fjärrkontrollen
+If you have made your own fork, enter `your-username/luma-iptv@main` in step 2 instead.
 
-| Knapp | Guide | Helskärm |
+Keep `@main` at the end. Without it, jsDelivr, which TizenBrew loads modules through, can keep serving an old version for a long time. With `@main`, restarting the app is enough to get the latest version.
+
+## Remote control
+
+| Button | Guide | Full screen |
 |---|---|---|
-| Upp/ner | Flytta mellan kanaler | Byt kanal |
-| Vänster/höger | Bläddra i tiden (vänster vid aktuellt program öppnar grupperna) | Vänster: kanallista, höger: info |
-| OK | Spela i förhandsvisning. OK igen ger helskärm | Kanallista (byt grupp med vänster/höger) |
-| Håll in OK | Kanalmeny (favorit, gå till grupp, dölj grupp) | Kanallista |
-| CH+ / CH− | Bläddra en sida | Byt kanal |
-| Siffror | Hoppa till kanalnummer | Byt till kanalnummer |
-| Röd | Lägg till eller ta bort favorit | Favorit |
-| Grön | Sök | Sök |
-| Gul | Grupper | Kanallista |
-| Blå | Inställningar | Inställningar |
-| Tillbaka | Tillbaka till nu → avsluta | Dölj banner → guiden |
+| Up/down | Move between channels | Change channel |
+| Left/right | Browse through time (left on the current programme opens the groups) | Left: channel list, right: info |
+| OK | Play in the preview. OK again goes full screen | Channel list (switch group with left/right) |
+| Hold OK | Channel menu (favorite, remove from group, edit group) | Channel list |
+| CH+ / CH− | Scroll one page | Change channel |
+| Numbers | Jump to channel number | Switch to channel number |
+| Red | Add or remove favorite | Favorite |
+| Green | Search | Search |
+| Yellow | Groups | Channel list |
+| Blue | Settings | Settings |
+| Back | Back to now → exit | Hide banner → guide |
 
-## Så fungerar det
+## How it works
 
-Modulen består av två delar:
+The module has two parts:
 
-- **`dist/index.html` + `dist/app.js`**: själva appen, som TizenBrew öppnar i sin webbvy. Koden kompileras till ES5 så att den fungerar även på äldre TV-apparater (Tizen 3, Chromium 47).
-- **`dist/service.js`**: en liten Node.js-tjänst som TizenBrew startar på TV:n när appen öppnas. Den gör tre saker:
-  - **Proxy** på `127.0.0.1:18765`. IPTV-servrar skickar sällan CORS-huvuden, så appen hämtar spellistor och EPG via proxyn.
-  - **EPG-tolkning.** XMLTV-filer kan vara hundratals MB stora. Tjänsten läser dem strömmande, sparar bara program för dina kanaler inom några dygn och skickar till appen bara det som syns på skärmen.
-  - **Mobilsidan** på port `18766` i hemnätverket. Den tar emot spellistor från mobilen.
+- **`dist/index.html` + `dist/app.js`:** the app itself, which TizenBrew opens in its web view. The code is compiled to ES5 so that it also runs on older TVs (Tizen 3, Chromium 47).
+- **`dist/service.js`:** a small Node.js service that TizenBrew starts on the TV when the app opens. It does three things:
+  - **Proxy** on `127.0.0.1:18765`. IPTV servers rarely send CORS headers, so the app loads playlists and EPG data through the proxy.
+  - **EPG parsing.** XMLTV files can be hundreds of MB. The service streams them, keeps only the programmes for your channels within a few days, and sends the app only what is on screen.
+  - **Phone page** on port `18766` on your home network, which receives playlists from your phone.
 
-TizenBrew-moduler får inte tillgång till Tizens egna API:er (som AVPlay). Därför spelas video upp med HTML5-videoelementet, som på Samsung-TV klarar HLS direkt.
+TizenBrew modules have no access to Tizen's own APIs (such as AVPlay), so video is played with the HTML5 video element, which handles HLS natively on Samsung TVs.
 
-## Utveckla
+## Development
 
 ```bash
 npm install
-npm run build      # bygger dist/
-npm run dev        # startar appen, tjänsten och en testserver med testkanaler
+npm run build      # builds dist/
+npm run dev        # starts the app, the service and a test server with test channels
 ```
 
-Öppna sedan `http://127.0.0.1:8081/` i Chrome. Testspellistan finns på `http://127.0.0.1:9000/playlist.m3u`, och Xtream-testkontot är server `127.0.0.1:9000`, användare `test`, lösenord `test`. Testströmmarna skapas med ffmpeg i mappen `../fixtures` (se `scripts/dev.mjs`).
+Then open `http://127.0.0.1:8081/` in Chrome. The test playlist is at `http://127.0.0.1:9000/playlist.m3u`, and the Xtream test account is server `127.0.0.1:9000`, username `test`, password `test`. The test streams are generated with ffmpeg in the `../fixtures` folder (see `scripts/dev.mjs`).
 
-På datorn styr du med piltangenterna, Enter och Esc (tillbaka). F1–F4 motsvarar de färgade knapparna, PgUp/PgDn är CH+/CH−, och siffrorna fungerar som på fjärrkontrollen.
+On a computer, use the arrow keys, Enter and Esc (back). F1–F4 are the coloured buttons, PgUp/PgDn are CH+/CH−, and the number keys work like on the remote.
 
-## Kända begränsningar (version 0.1)
+## Known limitations (version 0.1)
 
-- Bara live-TV. Film och serier (VOD) från Xtream och catch-up är inte inbyggda än.
-- EPG i `.xz`-format stöds inte. Använd `.xml` eller `.xml.gz`.
-- Påminnelser och inspelning saknas.
-- Ljudspår och undertexter kan inte väljas.
+- Live TV only. Movies and series (VOD) from Xtream and catch-up are not built in yet.
+- EPG in `.xz` format is not supported. Use `.xml` or `.xml.gz`.
+- No reminders or recording.
+- Audio tracks and subtitles cannot be selected.
 
-## Juridiskt
+## Legal
 
-Luma IPTV är bara en spelare. Använd den med spellistor som du har rätt att använda.
+Luma IPTV is only a player. Use it with playlists you have the right to use.
 
-Licens: MIT.
+License: MIT.

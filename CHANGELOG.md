@@ -1,15 +1,15 @@
-# Uppdateringar
+# Changelog
 
-## 0.1.2 – 26 december 2026
+## 0.1.2 – 26 December 2026
 
-- **Redigera grupper:** gå till Inställningar → Redigera grupper för att ändra hur grupperna ser ut.
-  - **Byt namn** på en grupp, till exempel från "Sport" till "Idrott". Originalnamnet kan återställas.
-  - **Ändra ordningen:** flytta grupper upp och ner. Ordningen gäller i guiden, grupppanelen, kanallistan och "Alla kanaler".
-  - **Dölj grupper** som du inte vill se, och visa dem igen när du vill.
-  - **Ta bort kanaler från en grupp**, och lägg tillbaka dem senare. Borttagna kanaler syns inte heller vid zappning eller sökning.
-- **Snabbare redigering från guiden:** håll in OK på en kanal för att ta bort den från gruppen eller redigera gruppen. I grupppanelen (gul knapp) håller du in OK på en grupp för samma meny.
-- Antalet under "Alla kanaler" stämmer nu med det som faktiskt visas.
+- **Edit groups:** go to Settings → Edit groups (*Redigera grupper*) to change how your groups look.
+  - **Rename** a group, for example from "Sport" to "Sports". The original name can be restored.
+  - **Change the order:** move groups up and down. The order applies to the guide, the groups panel, the channel list and "All channels".
+  - **Hide groups** you don't want to see, and show them again whenever you like.
+  - **Remove channels from a group**, and put them back later. Removed channels are also skipped when zapping and searching.
+- **Faster editing from the guide:** hold OK on a channel to remove it from its group or edit the group. In the groups panel (yellow button), hold OK on a group for the same menu.
+- The count shown for "All channels" now matches what is actually displayed.
 
-## 0.1.0 – 3 december 2026
+## 0.1.0 – 3 December 2026
 
-- Första versionen: M3U och Xtream Codes, programguide i rutnät med förhandsvisning, helskärm med kanalbyte och infobanner, favoriter, senast sedda, sök och möjlighet att lägga till spellistor från mobilen.
+- First version: M3U and Xtream Codes, grid TV guide with preview, full screen with channel switching and info banner, favorites, recently watched, search, and adding playlists from your phone.
